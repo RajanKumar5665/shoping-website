@@ -1,3 +1,5 @@
+import Login from "@/pages/auth/Login";
+import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useAddToCart from "./useAddToCart";
@@ -16,16 +18,25 @@ export default function ShopingLayout() {
 
   // Consume the pending item once, including when an existing session is restored.
   useEffect(() => {
-    if (!signedIn || !state?.productId || handled.current === key) return;
+    if (!signedIn || (!state?.signIn && !state?.productId) || handled.current === key) return;
     handled.current = key;
     navigate({ pathname, search }, { replace: true, state: null });
-    addItem(state.productId);
+    if (state.productId) addItem(state.productId);
   }, [signedIn, state, key, pathname, search, navigate, addItem]);
 
   return (
     <div className="flex min-h-screen flex-col overflow-clip bg-white">
       <ShopingHeader />
       <main><Outlet /></main>
+      <Dialog open={Boolean(state?.signIn && !signedIn)} onOpenChange={open => {
+        if (!open) navigate({ pathname, search }, { replace: true, state: null });
+      }}>
+        <DialogContent aria-describedby={undefined}
+          className="max-h-[90dvh] w-[92vw] max-w-md overflow-y-auto rounded-2xl p-7 pt-10 sm:rounded-2xl">
+          <DialogTitle className="sr-only">{state?.productId ? "Sign in to add to cart" : "Profile sign in"}</DialogTitle>
+          <Login />
+        </DialogContent>
+      </Dialog>
       <ProductDetails open={Boolean(details)} productDetails={details} />
     </div>
   );

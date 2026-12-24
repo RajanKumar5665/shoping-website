@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingBag, Menu, Search } from "lucide-react";
+import { ShoppingBag, Menu, Search, UserRound } from "lucide-react";
 import { Button } from "../ui/button";
 import { Sheet, SheetTrigger, SheetContent } from "../ui/sheet";
 import { useSelector } from "react-redux";
@@ -65,8 +65,13 @@ function HeaderRightContent() {
     <div className="flex items-center gap-3">
       <Link to="/shop/search" aria-label="Search products"><Search size={20} /></Link>
       {!isAuthenticated ? (
-        <Link to="/auth/login" state={{ from: { pathname, search } }}
-          className="rounded-full bg-[#52172a] px-3 sm:px-5 py-2 text-sm font-medium text-white">Sign in</Link>
+        <button type="button" aria-label="Profile – Sign in" aria-haspopup="dialog"
+          onClick={() => navigate({ pathname, search }, {
+            replace: true, state: { signIn: true, from: { pathname, search } },
+          })}
+          className="flex items-center gap-2 rounded-full bg-[#52172a] px-3 py-2 text-sm font-medium text-white sm:px-5">
+          <UserRound size={18} /><span className="hidden sm:inline">Profile</span>
+        </button>
       ) : <>
       <Sheet open={openCartSheet} onOpenChange={setOpenCartSheet}>
         <Button

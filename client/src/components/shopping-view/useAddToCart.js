@@ -10,23 +10,21 @@ export default function useAddToCart() {
   const { pathname, search } = useLocation();
   const { user, isAuthenticated } = useSelector(state => state.auth);
 
+  function promptLogin(productId) {
+    dispatch(setProductDetails());
+    const from = { pathname, search };
+    navigate(from, { replace: true, state: { signIn: true, from, productId } });
+  }
+
   return async function addItem(productId) {
     const userId = user?.userId || user?._id || user?.id;
-    if (!isAuthenticated || !userId) {
-      dispatch(setProductDetails());
-      navigate("/auth/login", { state: { from: { pathname, search }, productId } });
-      return;
-    }
+    if (!isAuthenticated || !userId) return promptLogin(productId);
     try {
       await dispatch(addToCart({ userId, productId, quantity: 1 })).unwrap();
       dispatch(fetchCartItem(userId));
       toast.success("Added to cart");
     } catch (error) {
-      if (error?.status === 401) {
-        dispatch(setProductDetails());
-        navigate("/auth/login", { state: { from: { pathname, search }, productId } });
-        return;
-      }
+      if (error?.status === 401) return promptLogin(productId);
       toast.error(error?.message || "Could not add item to cart");
     }
   };
