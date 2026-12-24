@@ -15,6 +15,7 @@ const initialState = {
 const Register = () => {
   const [formData, setFormData] = useState(initialState)
   const { state } = useLocation()
+  const loginState = state ?? { from: { pathname: "/shop/home" } }
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -29,7 +30,7 @@ const onSubmit = async (event) => {
       duration: 2500,
     })
 
-    navigate('/auth/login', { state, replace: true })
+    navigate('/auth/login', { state: loginState, replace: true })
   } catch (error) {
     toast.error(
       error?.message || error || 'Something went wrong',
@@ -50,7 +51,7 @@ const onSubmit = async (event) => {
           Already have an account?
           <Link
             className="font-medium ml-2 text-primary hover:underline"
-            state={state} to="/auth/login"
+            state={loginState} to="/auth/login"
           >
             Login
           </Link>

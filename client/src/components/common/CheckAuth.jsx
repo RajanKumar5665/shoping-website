@@ -21,7 +21,11 @@ export default function CheckAuth({ isAuthenticated, user, children }) {
       const to = returnPages.includes(from?.pathname) ? from : "/shop/home";
       return <Navigate replace to={to} state={state?.productId ? { productId: state.productId } : null} />;
     }
-    return path === "/auth" ? <Navigate replace to="/auth/login" /> : children;
+    // Older shared links pointed directly to the login page.
+    if (path === "/auth" || (path === "/auth/login" && !state?.from)) {
+      return <Navigate replace to="/shop/home" />;
+    }
+    return children;
   }
   if (!isAuthenticated && !publicPages.includes(path)) {
     if (isLoading) return <Skeleton className="h-20 w-full" />;
