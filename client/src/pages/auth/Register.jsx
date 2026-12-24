@@ -1,7 +1,7 @@
 import CommonForm from '@/components/common/CommonForm'
 import { regsiterFormControls } from '@/config'
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useLocation, Link, useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { regsiterUser } from '@/store/auth-slice'
 import { toast } from 'sonner'
@@ -14,6 +14,7 @@ const initialState = {
 
 const Register = () => {
   const [formData, setFormData] = useState(initialState)
+  const { state } = useLocation()
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -28,7 +29,7 @@ const onSubmit = async (event) => {
       duration: 2500,
     })
 
-    navigate('/auth/login')
+    navigate('/auth/login', { state, replace: true })
   } catch (error) {
     toast.error(
       error?.message || error || 'Something went wrong',
@@ -49,7 +50,7 @@ const onSubmit = async (event) => {
           Already have an account?
           <Link
             className="font-medium ml-2 text-primary hover:underline"
-            to="/auth/login"
+            state={state} to="/auth/login"
           >
             Login
           </Link>

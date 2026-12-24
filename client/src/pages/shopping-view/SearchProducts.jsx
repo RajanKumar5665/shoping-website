@@ -1,117 +1,40 @@
-import { Input } from "@/components/ui/input";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { getSearchResults } from "@/store/shop/search-slice";
+import { getSearchResults, resetSearchResults } from "@/store/shop/search-slice";
 import ShoppingProductTile from "@/components/shopping-view/ShopingProductTile";
-import { fetchProductsDetails } from "@/store/shop/products-slice";
-import { addToCart } from "@/store/shop/cart";
-import { fetchCartItem } from "@/store/shop/cart";
-import { toast } from "sonner";
-import ProductDetails from "@/components/shopping-view/ProductDetails";
-import { useState } from "react";
-import { resetSearchResults } from "@/store/shop/search-slice";
 
-const SearchProducts = () => {
-  const [keyword, setKeyword] = React.useState("");
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
-
+export default function SearchProducts() {
+  const [params, setParams] = useSearchParams();
+  const keyword = params.get("keyword") || "";
   const dispatch = useDispatch();
-
-  const { searchResults } = useSelector((state) => state.shopSearch);
-  const { productDetails } = useSelector((state) => state.shopProducts);
-  const { cartItems } = useSelector((state) => state.cartSlice);
-  const { user } = useSelector((state) => state.auth);
+  const { searchResults, isLoading } = useSelector(state => state.shopSearch);
 
   useEffect(() => {
-    if (keyword && keyword.trim() !== "" && keyword.trim().length > 3) {
-      setTimeout(() => {
-        setSearchParams(new URLSearchParams(`?keyword=${keyword}`));
-        dispatch(getSearchResults(keyword));
-      }, 1000);
-    } else {
-      setSearchParams(new URLSearchParams(`?keyword=${keyword}`));
+    if (!keyword.trim()) {
       dispatch(resetSearchResults());
+      return;
     }
-  }, [keyword]);
+    let request;
+    const timer = setTimeout(() => {
+      request = dispatch(getSearchResults(keyword.trim()));
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      request?.abort();
+    };
+  }, [keyword, dispatch]);
 
-  // console.log(searchResults, "searchResultssearchResults");
-  function handleAddtoCart(getCurrentProductId, getTotalStock) {
-    console.log(cartItems);
-    let getCartItems = cartItems.items || [];
-
-    if (getCartItems.length) {
-      const indexOfCurrentItem = getCartItems.findIndex(
-        (item) => item.productId === getCurrentProductId,
-      );
-      if (indexOfCurrentItem > -1) {
-        const getQuantity = getCartItems[indexOfCurrentItem].quantity;
-        if (getQuantity + 1 > getTotalStock) {
-          toast.error(`Only ${getQuantity} quantity can be added for this item`);
-
-          return;
-        }
-      }
-    }
-
-    dispatch(
-      addToCart({
-        userId: user?.userId,
-        productId: getCurrentProductId,
-        quantity: 1,
-      }),
-    ).then((data) => {
-      if (data?.payload?.success) {
-        dispatch(fetchCartItem(user?.userId));
-        toast.success("Product is added to cart");
-      }
-    });
-  }
-
-  function handleGetProductDetails(getCurrentProductId) {
-    console.log(getCurrentProductId);
-    dispatch(fetchProductsDetails(getCurrentProductId));
-  }
-
-  useEffect(() => {
-    if (productDetails !== null) setOpenDetailsDialog(true);
-  }, [productDetails]);
-
-  console.log(searchResults, "searchResults");
   return (
-    <div className="container mx-auto md:px-6 px-4 py-8">
-      <div className="flex justify-center mb-8">
-        <div className="w-full flex items-center">
-          <Input
-            value={keyword}
-            name="keyword"
-            onChange={(e) => setKeyword(e.target.value)}
-            type="text"
-            placeholder="Search products..."
-            className="py-6"
-          />
-        </div>
+    <div className="mx-auto max-w-7xl px-4 py-10">
+      <h1 className="mb-6 font-serif text-4xl">Search the collection</h1>
+      <input type="search" aria-label="Search products" className="mb-8 w-full rounded-full border bg-stone-50 px-6 py-4"
+        value={keyword} placeholder="Search products, brands or categories"
+        onChange={event => setParams({ keyword: event.target.value }, { replace: true })} />
+      {keyword.trim() && !searchResults.length && (isLoading ? "Searching…" : "No products found.")}
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+        {searchResults.map(item => <ShoppingProductTile key={item._id} product={item} />)}
       </div>
-      {!searchResults.length ? (
-        <h1 className="text-5xl font-extrabold">No result found!</h1>
-      ) : null}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-        {searchResults.map((item) => (
-          <ShoppingProductTile
-            handleAddToCart={handleAddtoCart}
-            product={item}
-            handleGetProductDetails={handleGetProductDetails}
-          />
-        ))}
-      </div>
-      <ProductDetails
-        open={openDetailsDialog}
-        setOpen={setOpenDetailsDialog}
-        productDetails={productDetails}
-      />
     </div>
   );
-};
-
-export default SearchProducts;
+}

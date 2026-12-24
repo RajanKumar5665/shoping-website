@@ -10,7 +10,7 @@ export const getSearchResults = createAsyncThunk(
   "/search/getSearchResults",
   async (keyword) => {
     const response = await apiClient.get(
-      `/api/search/${keyword}`
+      `/api/search/${encodeURIComponent(keyword)}`
     );
     return response.data;
   }

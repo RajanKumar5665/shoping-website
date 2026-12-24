@@ -3,10 +3,11 @@ import Product from "../models/product.model.js";
 
 export const addCartItem = async (req, res) => {
   try {
-    const { userId, productId, quantity } = req.body;
+    const { userId } = req.user;
+    const { productId, quantity } = req.body;
     const qty = Number(quantity);
 
-    if (!userId || !productId || Number.isNaN(qty) || qty <= 0) {
+    if (!userId || !productId || !Number.isSafeInteger(qty) || qty <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid data provided",
@@ -31,6 +32,11 @@ export const addCartItem = async (req, res) => {
       (item) => item.productId.toString() === productId,
     );
 
+    const current = cart.items[findCurrentProductIndex]?.quantity ?? 0;
+    if (current + qty > product.totalStock) {
+      return res.status(409).json({ success: false, message: "Not enough stock available" });
+    }
+
     if (findCurrentProductIndex === -1) {
       cart.items.push({ productId, quantity: qty });
     } else {
@@ -53,7 +59,7 @@ export const addCartItem = async (req, res) => {
 
 export const getCartItems = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const { userId } = req.user;
     if (!userId) {
       return res.status(400).json({
         success: false,
@@ -109,8 +115,9 @@ export const getCartItems = async (req, res) => {
 
 export const updateCartQuantity = async (req, res) => {
   try {
-    const { userId, productId, quantity } = req.body;
-    if (!userId || !productId || quantity <= 0) {
+    const { userId } = req.user;
+    const { productId, quantity } = req.body;
+    if (!userId || !productId || !Number.isSafeInteger(quantity) || quantity <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid data provided!",
@@ -134,6 +141,10 @@ export const updateCartQuantity = async (req, res) => {
         success: false,
         message: "Cart item not present!",
       });
+    }
+    const product = await Product.findById(productId);
+    if (!product || quantity > product.totalStock) {
+      return res.status(409).json({ success: false, message: "Not enough stock available" });
     }
     cart.items[findCurrentProductIndex].quantity = quantity;
     await cart.save();
@@ -167,7 +178,8 @@ export const updateCartQuantity = async (req, res) => {
 
 export const deleteCartItem = async (req, res) => {
   try {
-    const { userId, productId } = req.params;
+    const { userId } = req.user;
+    const { productId } = req.params;
     if (!userId || !productId) {
       return res.status(400).json({
         success: false,

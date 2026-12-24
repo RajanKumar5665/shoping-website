@@ -1,93 +1,37 @@
-import React from "react";
-import { Card, CardContent, CardFooter } from "../ui/card";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { categoryOptionsMap, brandOptionsMap } from "@/config";
+import { useDispatch } from "react-redux";
+import { fetchProductsDetails } from "@/store/shop/products-slice";
+import { ShoppingBag } from "lucide-react";
+import { brandOptionsMap, categoryOptionsMap } from "@/config";
+import useAddToCart from "./useAddToCart";
 
-const ShopingProductTile = ({ 
-  product, 
-  handleGetProductDetails,
-  handleAddToCart
- }) => {
-
-
+export default function ShopingProductTile({ product }) {
+  const dispatch = useDispatch();
+  const addItem = useAddToCart();
+  const { _id, image, title, brand, category, price, salePrice, totalStock } = product;
+  const sale = salePrice > 0 && salePrice < price;
+  const badge = totalStock === 0 ? "Sold out" : totalStock < 10
+    ? "Only " + totalStock + " left" : sale ? Math.round(100 * (1 - salePrice / price)) + "% off" : null;
 
   return (
-    <Card className="group w-full overflow-hidden rounded-xl border bg-background shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-xl">
-      {/* Image Section */}
-      <div onClick={() => handleGetProductDetails(product?._id)}>
-      <div className="relative overflow-hidden">
-        <img
-          src={product?.image}
-          alt={product?.title}
-          className="h-[240px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-        {product?.totalStock === 0 ? (
-            <Badge className="absolute left-3 top-3 rounded-full bg-red-500 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-red-600">
-              Out Of Stock
-            </Badge>
-          ) : product?.totalStock < 10 ? (
-            <Badge className="absolute left-3 top-3 rounded-full bg-amber-500 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-amber-600">
-              {`Only ${product?.totalStock} items left`}
-            </Badge>
-          ) : product?.salePrice > 0 ? (
-            <Badge className="absolute left-3 top-3 rounded-full bg-red-500 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-red-600">
-              Sale
-            </Badge>
-          ) : null}
-      </div>
-
-      {/* Content */}
-    <CardContent className="p-4 space-y-2">
-          <h2 className="line-clamp-1 text-base font-semibold tracking-tight">
-            {product?.title}
-          </h2>
-          <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span className="line-clamp-1">
-              {categoryOptionsMap[product?.category]}
-            </span>
-            <span className="line-clamp-1">
-              {brandOptionsMap[product?.brand]}
-            </span>
-          </div>
-          <div className="flex items-end justify-between">
-            <span
-              className={`${
-                product?.salePrice > 0 ? "line-through" : ""
-              } text-sm font-semibold ${
-                product?.salePrice > 0 ? "text-muted-foreground" : "text-foreground"
-              }`}
-            >
-              ₹{product?.price}
-            </span>
-            {product?.salePrice > 0 ? (
-              <span className="text-base font-bold text-primary">
-                ₹{product?.salePrice}
-              </span>
-            ) : null}
-          </div>
-        </CardContent>
-      </div>
-        {/* Footer */}
-     <CardFooter className="p-4 pt-0">
-        {product?.totalStock === 0 ? (
-          <Button className="w-full cursor-not-allowed opacity-60" variant="secondary">
-            Out Of Stock
-          </Button>
-        ) : (
-          <Button
-            onClick={() => handleAddToCart(product?._id, product?.totalStock)}
-            className="w-full font-semibold"
-          >
-            Add to cart
-          </Button>
-        )}
-      </CardFooter>
-    </Card>
+    <article className="store-enter group flex min-w-0 flex-col">
+      <button className="text-left" onClick={() => dispatch(fetchProductsDetails(_id))}>
+        <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100">
+          <img src={image} alt={title} loading="lazy"
+            className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105" />
+          {badge && <span className="absolute left-2 top-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#721e38]">{badge}</span>}
+        </span>
+        <span className="mt-4 block truncate text-xs uppercase tracking-widest text-stone-500">
+          {[brandOptionsMap[brand] || brand, categoryOptionsMap[category] || category].filter(Boolean).join(" · ")}
+        </span>
+        <span className="mt-1 block truncate font-semibold">{title}</span>
+        <span className="my-2 block font-semibold text-[#52172a]">
+          ₹{sale ? salePrice : price} {sale && <del className="ml-1 text-sm font-normal text-stone-500">₹{price}</del>}
+        </span>
+      </button>
+      <button disabled={totalStock === 0} onClick={() => addItem(_id)}
+        className="mt-auto flex items-center justify-center gap-2 rounded-full border border-[#52172a] py-2.5 text-sm font-medium text-[#52172a] transition-colors hover:bg-[#52172a] hover:text-white disabled:opacity-50">
+        <ShoppingBag size={16} />{totalStock === 0 ? "Sold out" : "Add to cart"}
+      </button>
+    </article>
   );
-};
-
-export default ShopingProductTile;
+}

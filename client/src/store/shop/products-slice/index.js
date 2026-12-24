@@ -30,7 +30,7 @@ export const fetchProductsDetails = createAsyncThunk(
         const response = await apiClient(`/api/shop/get-products/${id}`, {
             withCredentials: true,
         });
-        console.log(response);
+
         return response.data;
     }
 );
@@ -48,16 +48,22 @@ export const shopProductSlice = createSlice({
     },
     extraReducers: (builder) => {
         builder
-        .addCase(fetchAllFilteredProducts.pending, (state) => {
+        .addCase(fetchAllFilteredProducts.pending, (state, action) => {
+            state.requestId = action.meta.requestId;
+            state.error = null;
+            state.productList = [];
             state.isLoading = true;
         })
         .addCase(fetchAllFilteredProducts.fulfilled, (state, action) => {
+            if (action.meta.requestId !== state.requestId) return;
             //  console.log("Fetched Products:", action.payload);
             state.isLoading = false;
             const list = action.payload?.data ?? action.payload;
             state.productList = Array.isArray(list) ? list : [];
         })
-        .addCase(fetchAllFilteredProducts.rejected, (state) => {
+        .addCase(fetchAllFilteredProducts.rejected, (state, action) => {
+            if (action.meta.requestId !== state.requestId) return;
+            state.error = "Could not load products. Please try again.";
             state.isLoading = false;
             state.productList = [];
         });

@@ -18,7 +18,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import Home from './pages/shopping-view/Home.jsx'
 import AdminLayout from './components/admin-view/AdminLayout.jsx'
 import { checkAuth } from './store/auth-slice/index.js'
-import { Skeleton } from './components/ui/skeleton.jsx'
 import PaypalReturn from './pages/shopping-view/PaypalReturn.jsx'
 import PaymentSuccess from './pages/shopping-view/PaymentSuccess.jsx'
 import SearchProducts from './pages/shopping-view/SearchProducts.jsx'
@@ -29,30 +28,16 @@ import SearchProducts from './pages/shopping-view/SearchProducts.jsx'
 
 
 const App = () => {
-  const { user, isAuthenticated, isLoading } = useSelector((state) => state.auth);
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
 
-  // Show login page immediately if not authenticated and not on login/register
-  const pathname = window.location.pathname;
-  const isAuthPage = pathname.includes('/auth/login') || pathname.includes('/auth/register');
-  if (!isAuthenticated && !isAuthPage) {
-    window.location.href = '/auth/login';
-    return null;
-  }
-
-  // Only check auth if not on login/register and not already authenticated
   useEffect(() => {
-    if (!isAuthPage && !isAuthenticated) {
-      dispatch(checkAuth());
-    }
-  }, [dispatch, isAuthPage, isAuthenticated]);
+    dispatch(checkAuth());
+  }, [dispatch]);
 
-  if (isLoading && !isAuthPage) {
-    return <Skeleton className="h-[600px] w-[800px] bg-black" />;
-  }
 
   return (
-    <div className='flex flex-col overflow-hidden bg-white'>
+    <div className='flex flex-col overflow-clip bg-white'>
       {/* common components */}
       <Routes>
         <Route path="/" element={

@@ -7,57 +7,26 @@ import { StarIcon } from "lucide-react";
 import { Input } from "../ui/input";
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux";
-import { addToCart, fetchCartItem } from "@/store/shop/cart";
+import useAddToCart from "./useAddToCart";
 import { toast } from "sonner";
 import { setProductDetails } from "@/store/shop/products-slice";
 import { Label } from "../ui/label";
 import StarRating from "../common/StarRating";
 import { addReview, getReviews } from "@/store/shop/review-slice";
 
-const ProductDetails = ({ open, setOpen, productDetails }) => {
+const ProductDetails = ({ open, productDetails }) => {
   const [reviewMsg, setReviewMsg] = React.useState("");
   const [rating, setRating] = React.useState(0);
 
   const details = productDetails?.data ?? productDetails;
   const {user} = useSelector((state) => state.auth);
-  const {cartItems} = useSelector((state) => state.cartSlice);
+  const handleAddToCart = useAddToCart();
   const { reviews } = useSelector((state) => state.shopReview);
 
   const dispatch = useDispatch();
 
   function handleRatingChange(getRating){
       setRating(getRating)
-  }
-
-  function handleAddToCart(getCurrentProductId, getTotalStock) {
-    const userId = user?._id || user?.userId || user?.id;
-    const getCartItems = cartItems?.items || [];
-
-    if (getCartItems.length) {
-      const indexOfCurrentItem = getCartItems.findIndex(
-        (item) => item.productId === getCurrentProductId
-      );
-      if (indexOfCurrentItem > -1) {
-        const getQuantity = getCartItems[indexOfCurrentItem].quantity;
-        if (getQuantity + 1 > getTotalStock) {
-          toast.error(`Only ${getQuantity} quantity can be added for this item`);
-          return;
-        }
-      }
-    }
-
-    dispatch(
-      addToCart({
-        userId,
-        productId: getCurrentProductId,
-        quantity: 1,
-      })
-    ).then((data) => {
-      if (data?.payload?.success && userId) {
-        dispatch(fetchCartItem(userId));
-        toast.success("Item added to cart successfully!");
-      }
-    });
   }
 
   function handleAddReview() {
@@ -89,7 +58,7 @@ const ProductDetails = ({ open, setOpen, productDetails }) => {
   }
 
 function handleDialogClose(){
-    setOpen(false);
+
     dispatch(setProductDetails());
     setRating(0);
     setReviewMsg("");
@@ -120,7 +89,7 @@ function handleDialogClose(){
             alt={details?.title}
             width={600}
             height={600}
-            className="aspect-square w-full object-cover"
+            className="aspect-square w-full object-contain bg-stone-50"
           />
         </div>
 
@@ -128,8 +97,8 @@ function handleDialogClose(){
         <div className="">
 
           <div>
-            <h1 className="text-3xl font-extrabold">{details?.title ?? "Product"}</h1>
-            <p className="text-muted-foreground text-2xl mb-5 mt-4">
+            <h1 className="font-serif text-4xl tracking-tight">{details?.title ?? "Product"}</h1>
+            <p className="text-muted-foreground text-base leading-relaxed mb-5 mt-4">
               {details?.description ?? ""}
             </p>
           </div>
@@ -137,14 +106,14 @@ function handleDialogClose(){
             {/* Price */}
           <div className="flex items-center justify-between">
             <p
-              className={`text-3xl font-bold text-primary ${
+              className={`text-xl font-medium text-stone-500 ${
                 details?.salePrice > 0 ? "line-through" : ""
               }`}
             >
               ₹{details?.price ?? "0"}
             </p>
             {details?.salePrice > 0 ? (
-              <p className="text-2xl font-bold text-muted-foreground">
+              <p className="text-2xl font-bold text-[#52172a]">
                 ₹{details?.salePrice}
               </p>
             ) : null}
@@ -166,9 +135,9 @@ function handleDialogClose(){
               </Button>
             ) : (
               <Button
-                className="w-full"
+                className="w-full rounded-full bg-[#52172a] h-12"
                 onClick={() =>
-                  handleAddToCart(details?._id ?? details?.id, details?.totalStock)
+                  handleAddToCart(details?._id ?? details?.id)
                 }
               >
                 Add to Cart
@@ -218,7 +187,7 @@ function handleDialogClose(){
                 <h1>No Reviews</h1>
               )}
             
-            <div className="mt-10 flex-col flex gap-2">
+            {user?.userId && <div className="mt-10 flex-col flex gap-2">
               <Label>Write a review</Label>
               <div className="flex gap-1">
                 <StarRating rating={rating} handleRatingChange={handleRatingChange} />
@@ -235,7 +204,7 @@ function handleDialogClose(){
               >
                 Submit
               </Button>
-            </div>
+            </div>}
           </div>
         </div>
       </DialogContent>

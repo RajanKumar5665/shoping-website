@@ -1,48 +1,32 @@
-import React from "react";
+import { useSelector } from "react-redux";
+import { Skeleton } from "../ui/skeleton";
 import { Navigate, useLocation } from "react-router-dom";
 
-const CheckAuth = ({ isAuthenticated, user, children }) => {
-  const location = useLocation();
-  //   console.log(location.pathname, isAuthenticated, user);
-  if (location.pathname === "/") {
-    if (!isAuthenticated) {
-      return <Navigate to="/auth/login" />;
-    } else {
-      if (user?.role === "admin") {
-        return <Navigate to="/admin/dashboard" />;
-      } else {
-        return <Navigate to="/shop/home" />;
-      }
+const publicPages = ["/shop/home", "/shop/listing", "/shop/search"];
+const returnPages = [...publicPages, "/shop/account", "/shop/checkout", "/shop/payment-success"];
+
+export default function CheckAuth({ isAuthenticated, user, children }) {
+  const { pathname, search, state } = useLocation();
+  const isLoading = useSelector(state => state.auth.isLoading);
+  const path = pathname.replace(/\/+$/, "").toLowerCase();
+  const admin = user?.role === "admin";
+
+  if (admin && !path.startsWith("/admin/")) {
+    return <Navigate replace to="/admin/dashboard" />;
+  }
+  if (!path || path === "/shop") return <Navigate replace to="/shop/home" />;
+  if (path.startsWith("/auth")) {
+    if (isAuthenticated) {
+      const from = state?.from;
+      const to = returnPages.includes(from?.pathname) ? from : "/shop/home";
+      return <Navigate replace to={to} state={state?.productId ? { productId: state.productId } : null} />;
     }
+    return path === "/auth" ? <Navigate replace to="/auth/login" /> : children;
   }
-
-  if (
-    !isAuthenticated &&
-    !(
-      location.pathname.includes("/login") ||
-      location.pathname.includes("/register")
-    )
-  ) {
-    return <Navigate to="/auth/login" />;
+  if (!isAuthenticated && !publicPages.includes(path)) {
+    if (isLoading) return <Skeleton className="h-20 w-full" />;
+    return <Navigate replace to="/auth/login" state={{ from: { pathname, search } }} />;
   }
-  if (isAuthenticated && location.pathname.includes("/login")) {
-    if (user?.role === "admin") return <Navigate to="/admin/dashboard" />;
-    else return <Navigate to="/shop/home" />;
-  }
-
-  if (isAuthenticated && location.pathname.includes("admin")) {
-    if (user?.role !== "admin") return <Navigate to="/unauth-page" />;
-  }
-
-  if (
-    isAuthenticated &&
-    user?.role === "admin" &&
-    location.pathname.includes("shop")
-  ) {
-    return <Navigate to="/admin/dashboard" />;
-  }
-
-  return <>{children}</>;
-};
-
-export default CheckAuth;
+  if (path.startsWith("/admin") && !admin) return <Navigate replace to="/unauth-page" />;
+  return children;
+}

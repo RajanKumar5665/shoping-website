@@ -96,13 +96,19 @@ const authSlice = createSlice({
     },
     extraReducers: (builder) =>{
         builder
+        .addCase("cart/addCartItem/rejected", (state, action) => {
+            if (action.payload?.status === 401) {
+                state.user = null;
+                state.isAuthenticated = false;
+            }
+        })
              //register logic
         .addCase(regsiterUser.pending, (state) =>{
             state.isLoading = true;
         })
         .addCase(regsiterUser.fulfilled, (state, action) =>{
             state.isLoading = false;
-            state.user = action.payload;
+            state.user = null;
             state.isAuthenticated = false;
         })
         .addCase(regsiterUser.rejected, (state, action) =>{
@@ -112,6 +118,7 @@ const authSlice = createSlice({
         })   
          //login logic   
         .addCase(loginUser.pending, (state) =>{
+            state.sessionRequest = null;
             state.isLoading = true;
         })
         .addCase(loginUser.fulfilled, (state, action) =>{
@@ -126,16 +133,19 @@ const authSlice = createSlice({
             state.isAuthenticated = false;
       })
         //chekc auth logic
-      .addCase(checkAuth.pending, (state) =>{
+      .addCase(checkAuth.pending, (state, action) =>{
+        state.sessionRequest = action.meta.requestId;
         state.isLoading = true;
       })
       .addCase(checkAuth.fulfilled, (state, action) =>{
+        if (state.sessionRequest !== action.meta.requestId) return;
         // console.log(action);
         state.isLoading = false;
         state.user = action.payload.success? action.payload.user : null;
         state.isAuthenticated = action.payload.success
       })
       .addCase(checkAuth.rejected, (state, action) =>{
+        if (state.sessionRequest !== action.meta.requestId) return;
         state.isLoading = false;
         state.user = null;
         state.isAuthenticated = false;

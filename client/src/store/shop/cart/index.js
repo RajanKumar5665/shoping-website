@@ -2,16 +2,17 @@ import apiClient from "@/lib/apiClient"
 import { createSlice, createAsyncThunk} from "@reduxjs/toolkit"
 
 
- 
 
-const intitialState = {
+
+const initialState = {
     cartItems : [],
     isLoading : false
 }
 
 export const addToCart = createAsyncThunk(
     'cart/addCartItem',
-    async({ userId, productId, quantity })=>{
+    async({ userId, productId, quantity }, { rejectWithValue })=>{
+       try {
         //  console.log({ userId, productId, quantity });
          const response = await apiClient.post('/api/cart/add', {
             userId,
@@ -19,6 +20,12 @@ export const addToCart = createAsyncThunk(
             quantity
          });
          return response.data;
+       } catch (error) {
+         return rejectWithValue({
+           status: error.response?.status,
+           message: error.response?.data?.message || "Could not add item to cart",
+         });
+       }
     }
 )
 
@@ -54,31 +61,35 @@ export const deleteCartItem = createAsyncThunk(
 
 const cartSlice = createSlice({
     name : 'Shoppingcart',
-    initialState : intitialState,
+    initialState : initialState,
     reducers: {},
     extraReducers: (builder) =>{
         builder
+        .addCase("auth/logout/pending", () => initialState)
         .addCase(addToCart.pending, (state) =>{
             state.isLoading = true;
         })
         .addCase(addToCart.fulfilled, (state, action) =>{
             state.isLoading = false;
-            state.cartItems = action.payload.data;
+            // The add response contains IDs only. Keep the populated cart until refresh.
             // console.log("Add to Cart Success:", action.payload);
         })
-        .addCase(addToCart.rejected, (state) =>{
+        .addCase(addToCart.rejected, (state, action) =>{
+            if (action.payload?.status === 401) return initialState;
             state.isLoading = false;
-            state.cartItems = [];
         })
-        .addCase(fetchCartItem.pending, (state) =>{
+        .addCase(fetchCartItem.pending, (state, action) =>{
+            state.requestId = action.meta.requestId;
             state.isLoading = true;
         }
         )
         .addCase(fetchCartItem.fulfilled, (state, action) =>{
+            if (state.requestId !== action.meta.requestId) return;
             state.isLoading = false;
-            state.cartItems = action.payload.data;
+            state.cartItems = action.payload.data ?? { items: [] };
         })
-        .addCase(fetchCartItem.rejected, (state) =>{
+        .addCase(fetchCartItem.rejected, (state, action) =>{
+            if (state.requestId !== action.meta.requestId) return;
             state.isLoading = false;
             state.cartItems = [];
         } )
@@ -105,5 +116,5 @@ const cartSlice = createSlice({
     }
 })
 
-            
+
 export default cartSlice.reducer;

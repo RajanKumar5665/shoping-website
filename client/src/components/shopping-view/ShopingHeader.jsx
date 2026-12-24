@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { House, Menu } from "lucide-react";
+import { ShoppingBag, Menu, Search } from "lucide-react";
 import { Button } from "../ui/button";
 import { Sheet, SheetTrigger, SheetContent } from "../ui/sheet";
 import { useSelector } from "react-redux";
@@ -24,50 +24,27 @@ import { Separator } from "../ui/separator";
 import CartWrapper from "./CartWrapper";
 import { useState } from "react";
 import { fetchCartItem } from "@/store/shop/cart";
-import { Label } from "../ui/label";
-import { useLocation, useSearchParams } from "react-router-dom";
 
-function MenuItems() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+import { useLocation } from "react-router-dom";
 
-  function handleNavigate(getCurrentMenuItem) {
-    sessionStorage.removeItem("filters");
-    const currentFilter =
-      getCurrentMenuItem.id !== "home" &&
-      getCurrentMenuItem.id !== "products" &&
-      getCurrentMenuItem.id !== "search"
-        ? {
-            category: [getCurrentMenuItem.id],
-          }
-        : null;
-
-    sessionStorage.setItem("filters", JSON.stringify(currentFilter));
-
-    location.pathname.includes("listing") && currentFilter !== null
-      ? setSearchParams(
-          new URLSearchParams(`?category=${getCurrentMenuItem.id}`)
-        )
-      : navigate(getCurrentMenuItem.path);
-  }
+function MenuItems({ onSelect }) {
   return (
-    <nav className="flex flex-col mb-3 lg:mb-0 lg:items-center gap-6 lg:flex-row">
-      {shoppingViewHeaderMenuItems.map((menuItem) => (
-        <Label
-          onClick={() => handleNavigate(menuItem)}
-          className="text-sm font-medium cursor-pointer"
-          key={menuItem.id}
-        >
-          {menuItem.label}
-        </Label>
+    <nav className="flex flex-col gap-5 lg:flex-row lg:items-center">
+      {shoppingViewHeaderMenuItems.filter(item => item.id !== "search").map(item => (
+        <Link key={item.id} onClick={onSelect}
+          className="text-sm font-medium transition-colors hover:text-rose-800"
+          to={item.path === "/shop/listing" && item.id !== "products"
+            ? item.path + "?categories=" + item.id : item.path}>
+          {item.label}
+        </Link>
       ))}
     </nav>
   );
 }
 
 function HeaderRightContent() {
-  const { user } = useSelector((state) => state.auth);
+  const { pathname, search } = useLocation();
+  const { isAuthenticated, user } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.cartSlice);
   const [openCartSheet, setOpenCartSheet] = useState(false);
   const navigate = useNavigate();
@@ -75,7 +52,6 @@ function HeaderRightContent() {
 
   function handleLogout() {
     dispatch(logoutUser());
-    // navigate('/shop/login');
   }
 
   useEffect(() => {
@@ -86,7 +62,12 @@ function HeaderRightContent() {
   }, [dispatch, user]);
 
   return (
-    <div className="flex lg:items-center lg:flex-row flex-col gap-4">
+    <div className="flex items-center gap-3">
+      <Link to="/shop/search" aria-label="Search products"><Search size={20} /></Link>
+      {!isAuthenticated ? (
+        <Link to="/auth/login" state={{ from: { pathname, search } }}
+          className="rounded-full bg-[#52172a] px-3 sm:px-5 py-2 text-sm font-medium text-white">Sign in</Link>
+      ) : <>
       <Sheet open={openCartSheet} onOpenChange={setOpenCartSheet}>
         <Button
           onClick={() => setOpenCartSheet(true)}
@@ -129,45 +110,30 @@ function HeaderRightContent() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      </>}
     </div>
   );
 }
 
-const ShopingHeader = () => {
-  const { isAuthenticated, user } = useSelector((state) => state.auth);
-  // console.log(user, "user");
+export default function ShopingHeader() {
+  const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background">
-      <div className="flex h-16 items-center px-4 md:px-6 lg:grid lg:grid-cols-[auto,1fr,auto] lg:gap-6">
-        {/* logo section */}
-        <Link to="/shop/home" className="flex items-center gap-2">
-          <House className="h-6 w-6" />
-          <span className="font-bold">ECommerce</span>
+    <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[72px] max-w-[1500px] items-center justify-between gap-3 px-4 lg:px-10">
+        <Link to="/shop/home" className="flex items-center gap-2 font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#52172a]">
+          <ShoppingBag size={23} /> ECommerce
         </Link>
-        <div className="ml-auto lg:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="icon">
-                <Menu className="h-6 w-6" />
-                <span className="sr-only">Toggle Header menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-full max-w-xs">
-              <MenuItems />
-              <HeaderRightContent />
+        <div className="hidden lg:block"><MenuItems /></div>
+        <div className="flex items-center gap-3">
+          <HeaderRightContent />
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger className="lg:hidden" aria-label="Open menu"><Menu /></SheetTrigger>
+            <SheetContent side="left" className="w-64 pt-14">
+              <MenuItems onSelect={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-        </div>
-        {/* desktop menu section */}
-        <div className="hidden lg:flex justify-center">
-          <MenuItems />
-        </div>
-        <div className="hidden lg:flex justify-end">
-          <HeaderRightContent />
         </div>
       </div>
     </header>
   );
-};
-
-export default ShopingHeader;
+}

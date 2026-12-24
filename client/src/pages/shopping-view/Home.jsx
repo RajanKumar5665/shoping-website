@@ -1,240 +1,88 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { ChevronLeftIcon } from "lucide-react";
-import { ChevronRightIcon } from "lucide-react";
-import { CloudLightning } from "lucide-react";
-import { ShirtIcon } from "lucide-react";
-import { BabyIcon } from "lucide-react";
-import { WatchIcon } from "lucide-react";
-import { UmbrellaIcon } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { useState } from "react";
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { fetchAllFilteredProducts } from "@/store/shop/products-slice";
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import ShopingProductTile from "@/components/shopping-view/ShopingProductTile";
-import { Briefcase, Crown, Gem, Shirt, ShoppingBag, Watch } from "lucide-react";
-import { Footprints } from "lucide-react";
-import ProductDetails from "@/components/shopping-view/ProductDetails";
-import { fetchProductsDetails } from "@/store/shop/products-slice";
-import { addToCart, fetchCartItem } from "@/store/shop/cart";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { brandOptionsMap, categoryOptionsMap } from "@/config";
 import { getFeatureImages } from "@/store/common-slice";
+import { fetchAllFilteredProducts } from "@/store/shop/products-slice";
+import ShopingProductTile from "@/components/shopping-view/ShopingProductTile";
+import banner from "@/assets/account.jpg";
 
-
-
-const categoriesWithIcon = [
-  { id: "men", label: "Men", icon: ShirtIcon },
-  { id: "women", label: "Women", icon: CloudLightning },
-  { id: "kids", label: "Kids", icon: BabyIcon },
-  { id: "accessories", label: "Accessories", icon: WatchIcon },
-  { id: "footwear", label: "Footwear", icon: UmbrellaIcon },
-];
-
-const brands = [
-  { id: "nike", label: "Nike", icon: Footprints },
-  { id: "adidas", label: "Adidas", icon: Footprints },
-  { id: "puma", label: "Puma", icon: Footprints },
-  { id: "reebok", label: "Reebok", icon: Footprints },
-  { id: "fila", label: "Fila", icon: Footprints },
-
-  { id: "Zara", label: "Zara", icon: Shirt },
-  { id: "H&M", label: "H&M", icon: Shirt },
-  { id: "Uniqlo", label: "Uniqlo", icon: Shirt },
-
-  { id: "Gucci", label: "Gucci", icon: ShoppingBag },
-  { id: "Prada", label: "Prada", icon: Briefcase },
-  { id: "Hermes", label: "Hermes", icon: Gem },
-
-  { id: "Rolex", label: "Rolex", icon: Watch },
-];
-
-const safeFeatureImages = (list) =>
-  Array.isArray(list) ? list.filter((item) => Boolean(item?.image)) : [];
-
-const Home = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
+export default function Home() {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-
-  const { productList, productDetails } = useSelector((state) => state.shopProducts);
-  const { user } = useSelector((state) => state.auth);
-  const products = Array.isArray(productList)
-    ? productList
-    : (productList?.data ?? []);
-  const { featureImageList } = useSelector((state) => state.commonFeature);
-  const featureImages = safeFeatureImages(featureImageList);
-
- 
-
-  function handleNavigateToListingPage(getCurrentItem, section) {
-    sessionStorage.removeItem("appliedFilters");
-    const currentFilter = {
-      [section]: [getCurrentItem.id],
-    };
-
-    sessionStorage.setItem("appliedFilters", JSON.stringify(currentFilter));
-    const queryString = new URLSearchParams({
-      [section]: getCurrentItem.id,
-    }).toString();
-    navigate(`/shop/listing?${queryString}`);
-  }
-
-  function handleGetProductDetails(getCurrentProductId) {
-    dispatch(fetchProductsDetails(getCurrentProductId));
-  }
-
-  function handleAddtoCart(getCurrentProductId) {
-     dispatch(
-      addToCart({
-        userId: user?._id || user?.userId || user?.id,
-        productId: getCurrentProductId,
-        quantity: 1,
-      })
-    ).then((data) => {
-      if (data?.payload?.success) {
-        dispatch(fetchCartItem(user?._id || user?.userId || user?.id));
-        toast.success("Item added to cart successfully!");
-      } 
-    });
-  }
+  const { productList, isLoading, error } = useSelector(state => state.shopProducts);
+  const { featureImageList } = useSelector(state => state.commonFeature);
+  const slides = (featureImageList || []).filter(item => item?.image);
+  const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
-    if (featureImages.length <= 1) {
-      setCurrentSlide(0);
-      return;
-    }
+    dispatch(getFeatureImages());
+    dispatch(fetchAllFilteredProducts({ filterParams: {}, sortParams: "price-asc" }));
+  }, [dispatch]);
 
-    const timer = setInterval(() => {
-      setCurrentSlide((prevSlide) => (prevSlide + 1) % featureImages.length);
-    }, 3000);
-
+  useEffect(() => {
+    if (paused || slides.length < 2) return;
+    const timer = setInterval(() => setSlide(index => (index + 1) % slides.length), 6500);
     return () => clearInterval(timer);
-  }, [featureImages.length]);
-  useEffect(() =>{
-     dispatch(fetchAllFilteredProducts({filterParams: {}, sortParams: 'price-asc'}));
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (productDetails !== null) setOpenDetailsDialog(true);
-  }, [productDetails]);
-
-  useEffect(() => {
-     dispatch(getFeatureImages());
-  }, [dispatch]);
+  }, [paused, slides.length]);
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <div className="relative w-full h-[600px] overflow-hidden">
-        {featureImages.length > 0 ? featureImages.map((slide, index) => (
-          <img
-            src={slide?.image}
-            key={index}
-            className={`${
-              index === currentSlide ? "opacity-100" : "opacity-0"
-            } absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-1000`}
-          />
-        )) : null}
+    <div className="mx-auto max-w-[1500px] px-4 pb-16 pt-4 lg:px-10">
+      <section aria-label="Featured collection" className="relative isolate flex min-h-[410px] items-center overflow-hidden rounded-3xl bg-[#421629] px-7 text-white md:min-h-[490px] md:px-[6%]">
+        <img key={slides[slide]?.image || banner} src={slides[slide]?.image || banner}
+          onError={event => { event.currentTarget.src = banner; }}
+          className="store-hero absolute inset-0 -z-20 h-full w-full object-cover object-center" alt="" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#29081a]/95 via-[#351221]/60 to-transparent" />
+        <div className="store-enter pb-8 md:pb-0">
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[.26em] text-rose-100">The everyday edit</p>
+          <h1 className="font-serif text-5xl leading-[.98] tracking-tight sm:text-7xl lg:text-8xl">
+            Your style,<br /><em className="text-rose-100">your way.</em>
+          </h1>
+          <Link to="/shop/listing" className="group mt-8 inline-flex items-center gap-6 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#52172a] hover:bg-rose-50">
+            Shop collection <ArrowRight size={18} className="motion-safe:transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+        {slides.length > 1 && <div className="absolute bottom-5 right-5 flex items-center gap-4 rounded-full bg-black/60 px-4 py-2">
+          <button aria-label="Previous slide" onClick={() => setSlide((slide + slides.length - 1) % slides.length)}><ChevronLeft size={20} /></button>
+          <span className="text-xs tabular-nums">{slide + 1} / {slides.length}</span>
+          <button aria-label="Next slide" onClick={() => setSlide((slide + 1) % slides.length)}><ChevronRight size={20} /></button>
+          <button aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
+        </div>}
+      </section>
 
-        {featureImages.length > 1 ? (
-          <Button
-          variant="outline"
-          size="icon"
-          onClick={() =>
-            setCurrentSlide(
-              (prevSlide) =>
-                (prevSlide - 1 + featureImages.length) % featureImages.length
-            )
-          }
-          className="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white/80"
-        >
-          <ChevronLeftIcon className="w-4 h-4" />
-        </Button>
-        ) : null}
-        {featureImages.length > 1 ? (
-          <Button
-          variant="outline"
-          size="icon"
-          onClick={() =>
-            setCurrentSlide((prevSlide) => (prevSlide + 1) % featureImages.length)
-          }
-          className="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white/80"
-        >
-          <ChevronRightIcon className="w-4 h-4" />
-        </Button>
-        ) : null}
-      </div>
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">
-            Shop by category
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {categoriesWithIcon.map((categoryItem) => (
-              <Card
-                key={categoryItem.id}
-                onClick={() =>
-                  handleNavigateToListingPage(categoryItem, "categories")
-                }
-                className="cursor-pointer hover:shadow-lg transition-shadow"
-              >
-                <CardContent className="flex flex-col items-center justify-center p-6">
-                  <categoryItem.icon className="w-12 h-12 mb-4 text-primary" />
-                  <span className="font-bold">{categoryItem.label}</span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      <nav aria-label="Shop by category" className="my-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+        {Object.entries(categoryOptionsMap).map(([id, label], index) => (
+          <Link key={id} to={"/shop/listing?categories=" + id} style={{ animationDelay: index * 70 + "ms" }}
+            className="store-enter group relative flex h-24 items-end justify-between overflow-hidden rounded-2xl bg-[#f6efec] p-4 font-serif text-xl text-[#52172a] last:col-span-2 md:h-32 md:last:col-span-1 lg:text-2xl">
+            <span className="absolute -right-4 -top-10 h-28 w-28 rounded-full border border-[#e7d6cf] motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-150" />
+            {label}<ArrowUpRight className="absolute right-4 top-4" size={18} />
+          </Link>
+        ))}
+      </nav>
+
+      <section className="pt-6">
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <h2 className="font-serif text-3xl tracking-tight md:text-4xl">Featured products</h2>
+          <Link to="/shop/listing" className="flex items-center gap-2 text-sm font-semibold">View all <ArrowRight size={16} /></Link>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
+          {productList.slice(0, 8).map(product => <ShopingProductTile key={product._id} product={product} />)}
+          {!productList.length && <p className="col-span-full py-6 text-stone-500">{isLoading ? "Loading products…" : error || "No products available yet."}</p>}
         </div>
       </section>
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">Shop by Brand</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {brands.map((brandItem) => (
-              <Card
-                key={brandItem.id}
-                onClick={() => handleNavigateToListingPage(brandItem, "brands")}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
-              >
-                <CardContent className="flex flex-col items-center justify-center p-6">
-                  <brandItem.icon className="w-12 h-12 mb-4 text-primary" />
-                  <span className="font-bold">{brandItem.label}</span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+
+      <section className="mt-14 border-t pt-8">
+        <h2 className="mb-5 font-serif text-3xl">Shop by brand</h2>
+        <div className="flex flex-wrap gap-3">
+          {Object.entries(brandOptionsMap).map(([id, label]) => (
+            <Link key={id} to={"/shop/listing?brands=" + encodeURIComponent(id)}
+              className="rounded-full border px-5 py-2 text-sm hover:border-[#52172a] hover:bg-rose-50">{label}</Link>
+          ))}
         </div>
       </section>
-        <section className="py-12">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">
-            Feature Products
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {products.length > 0
-              ? products.map((productItem) => (
-                  <ShopingProductTile
-                    handleGetProductDetails={handleGetProductDetails}
-                    key={productItem?._id ?? productItem?.id ?? productItem?.title}
-                    product={productItem}
-                    handleAddToCart={handleAddtoCart}
-                  />
-                ))
-              : null}
-          </div>
-        </div>
-      </section>
-      <ProductDetails
-        open={openDetailsDialog}
-        setOpen={setOpenDetailsDialog}
-        productDetails={productDetails}
-       />
     </div>
   );
-};
-
-export default Home;
+}

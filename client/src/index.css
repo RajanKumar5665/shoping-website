@@ -66,3 +66,15 @@
     @apply bg-background text-foreground;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .store-enter { animation: store-arrive .55s ease-out both; }
+  .store-hero { animation: store-focus 6.5s ease-out both; }
+  @keyframes store-arrive {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+  @keyframes store-focus {
+    from { opacity: .55; transform: scale(1.07); }
+    15% { opacity: 1; }
+    to { transform: scale(1); }
+  }
+}
