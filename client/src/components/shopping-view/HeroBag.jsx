@@ -49,7 +49,7 @@ function prepareBag(gl, data) {
   gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(data, 28 + size), gl.STATIC_DRAW);
   const attributes = model.meshes[0].primitives[0].attributes;
   for (const [name, index] of Object.entries(attributes)) {
-    const location = gl.getAttribLocation(program, name.toLowerCase());
+    const location = gl.getAttribLocation(program, name === "COLOR_0" ? "color" : name.toLowerCase());
     const view = model.bufferViews[model.accessors[index].bufferView];
     gl.enableVertexAttribArray(location);
     gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, view.byteOffset);
