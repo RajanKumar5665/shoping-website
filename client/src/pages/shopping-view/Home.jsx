@@ -1,3 +1,4 @@
+import HeroBag from "@/components/shopping-view/HeroBag";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -33,8 +34,9 @@ export default function Home() {
         <img key={slides[slide]?.image || banner} src={slides[slide]?.image || banner}
           onError={event => { event.currentTarget.src = banner; }}
           className="store-hero absolute inset-0 -z-20 h-full w-full object-cover object-center" alt="" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#29081a]/95 via-[#351221]/60 to-transparent" />
-        <div className="store-enter pb-8 md:pb-0">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#29081a]/95 via-[#351221]/60 to-[#efc9bc]/70" />
+        <HeroBag />
+        <div className="store-enter relative mt-24 pb-8 sm:mt-0 md:pb-0">
           <p className="mb-5 text-xs font-semibold uppercase tracking-[.26em] text-rose-100">The everyday edit</p>
           <h1 className="font-serif text-5xl leading-[.98] tracking-tight sm:text-7xl lg:text-8xl">
             Your style,<br /><em className="text-rose-100">your way.</em>
@@ -70,7 +72,12 @@ export default function Home() {
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
           {productList.slice(0, 8).map(product => <ShopingProductTile key={product._id} product={product} />)}
-          {!productList.length && <p className="col-span-full py-6 text-stone-500">{isLoading ? "Loading products…" : error || "No products available yet."}</p>}
+          {!productList.length && <p className="col-span-full py-6 text-stone-500">{isLoading ? "Loading products…" : error || "No products available yet."}
+            {error && <button className="ml-3 font-semibold text-[#52172a] underline" onClick={() => {
+              dispatch(getFeatureImages());
+              dispatch(fetchAllFilteredProducts({ filterParams: {}, sortParams: "price-asc" }));
+            }}>Retry</button>}
+          </p>}
         </div>
       </section>
 

@@ -55,7 +55,13 @@ export default function ListingPage() {
           {productList.map(product => <ShopingProductTile key={product._id} product={product} />)}
           {!productList.length && <div className="col-span-full py-16 text-center">
             {isLoading ? "Loading products…" : error || "No products match these filters."}
-            <button className="mx-auto mt-3 block underline" onClick={() => setParams({})}>View all products</button>
+            {error ? (
+              <button className="mx-auto mt-3 block underline" onClick={() => dispatch(
+                fetchAllFilteredProducts({ filterParams: filters, sortParams: sort })
+              )}>Retry</button>
+            ) : !isLoading && (
+              <button className="mx-auto mt-3 block underline" onClick={() => setParams({})}>View all products</button>
+            )}
           </div>}
         </div>
       </div>

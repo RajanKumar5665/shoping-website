@@ -1,6 +1,13 @@
 import Product from "../models/product.model.js";
 
 export const getFilteredProducts = async (req, res) => {
+  if (Product.db.readyState !== 1) {
+    res.set("Retry-After", "5");
+    return res.status(503).json({
+      success: false,
+      message: "The catalog is temporarily unavailable. Please retry shortly.",
+    });
+  }
   try {
     const { categories, brands, sortBy } = req.query;
 
@@ -34,7 +41,7 @@ export const getFilteredProducts = async (req, res) => {
     else if (sortBy === "title-asc") sort = { title: 1 };
     else if (sortBy === "title-desc") sort = { title: -1 };
 
-    const products = await Product.find(filters).sort(sort);
+    const products = await Product.find(filters).sort(sort).lean();
     res.status(200).json({
       success: true,
       data: products,

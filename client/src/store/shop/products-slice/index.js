@@ -12,14 +12,20 @@ export const fetchAllFilteredProducts = createAsyncThunk(
     'shopProducts/fetchAllFilteredProducts',
     async ({filterParams, sortParams}) => {
         // console.log(fetchAllFilteredProducts, "Thunk called");
-        const query = new URLSearchParams({
-            ...filterParams,
-            sortBy: sortParams,
-        });
-        const response = await apiClient(`/api/shop/get-products?${query.toString()}`, {
-            withCredentials: true,
-        });
-        return response.data;
+        const query = new URLSearchParams({ sortBy: sortParams });
+        for (const [name, values] of Object.entries(filterParams)) {
+            if (values?.length) query.set(name, String(values));
+        }
+        const url = "/api/shop/get-products?" + query;
+        try {
+            const response = await apiClient.get(url);
+            return response.data;
+        } catch (error) {
+            if (error.response?.status !== 503) throw error;
+            await new Promise(resolve => setTimeout(resolve, 5000));
+            const response = await apiClient.get(url);
+            return response.data;
+        }
     }
 );
 
