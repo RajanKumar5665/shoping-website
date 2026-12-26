@@ -20,8 +20,9 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.2",
+    "morgan": "^1.11.0",
     "multer": "^2.0.2",
-    "paypal-rest-sdk": "^1.8.1"
+    "razorpay": "^2.9.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"

@@ -16,6 +16,10 @@ export default function ShopingLayout() {
   const handled = useRef(null);
   const signedIn = useSelector(state => state.auth.isAuthenticated);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   // Clerk may use a full-page redirect for a social sign-in.
   const resumeCart = new URLSearchParams(search).get("resumeCart");
   // Consume the pending item once, including when an existing session is restored.

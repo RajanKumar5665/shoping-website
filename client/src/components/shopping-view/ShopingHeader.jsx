@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingBag, Menu, Search, UserRound } from "lucide-react";
+import { Package, Menu, Search, UserRound } from "lucide-react";
 import { Button } from "../ui/button";
 import { Sheet, SheetTrigger, SheetContent } from "../ui/sheet";
 import { useSelector } from "react-redux";
@@ -32,7 +32,7 @@ function MenuItems({ onSelect }) {
     <nav className="flex flex-col gap-5 lg:flex-row lg:items-center">
       {shoppingViewHeaderMenuItems.filter(item => item.id !== "search").map(item => (
         <Link key={item.id} onClick={onSelect}
-          className="text-sm font-medium transition-colors hover:text-rose-800"
+          className="relative w-fit text-sm font-medium hover:text-rose-800 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current motion-safe:after:transition-transform hover:after:scale-x-100"
           to={item.path === "/shop/listing" && item.id !== "products"
             ? item.path + "?categories=" + item.id : item.path}>
           {item.label}
@@ -93,7 +93,7 @@ function HeaderRightContent() {
         />
       </Sheet>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger aria-label="My profile">
           <Avatar className="h-9 w-9 border border-border">
             <AvatarFallback className="bg-primary text-primary-foreground font-semibold cursor-pointer">
               {user?.userName?.charAt(0)?.toUpperCase() || "U"}
@@ -110,6 +110,9 @@ function HeaderRightContent() {
             Account
           </DropdownMenuItem>
           <Separator />
+          <DropdownMenuItem onClick={() => navigate("/shop/account?tab=orders")}>
+            <Package className="mr-2 h-4 w-4" /> Track orders
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={handleLogout}>
             <LogOut className="mr-2 h-4 w-4" />
             Logout
@@ -127,7 +130,7 @@ export default function ShopingHeader() {
     <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-[1500px] items-center justify-between gap-3 px-4 lg:px-10">
         <Link to="/shop/home" className="flex items-center gap-2 font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#52172a]">
-          <ShoppingBag size={23} /> ECommerce
+          <span className="grid size-8 place-items-center rounded-t-full bg-[#52172a] font-serif text-xl italic text-rose-50">E</span> ECommerce
         </Link>
         <div className="hidden lg:block"><MenuItems /></div>
         <div className="flex items-center gap-3">

@@ -1,12 +1,41 @@
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import Cart from "../models/cart.model.js";
-import paypal from "../helpers/paypal..js";
+import crypto from "crypto";
+import razorpay from "../helpers/razorpay.js";
+
+const validateOrderStock = async (cartItems) => {
+  for (const item of cartItems) {
+    const product = await Product.findById(item.productId);
+
+    if (!product) {
+      throw new Error(`Product not found: ${item.title}`);
+    }
+
+    if (product.totalStock < item.quantity) {
+      throw new Error(`Not enough stock for ${product.title}`);
+    }
+
+    product.totalStock -= item.quantity;
+    await product.save();
+  }
+};
+
+const applyOrderStock = async (cartItems) => {
+  for (const item of cartItems) {
+    const product = await Product.findById(item.productId);
+
+    if (!product) {
+      throw new Error(`Product not found: ${item.title}`);
+    }
+
+    product.totalStock -= item.quantity;
+    await product.save();
+  }
+};
 
 export const createOrder = async (req, res) => {
   try {
-    const frontendURL = process.env.FRONTEND_URL || "http://localhost:5173";
-
     const {
       userId,
       cartItems,
@@ -19,74 +48,89 @@ export const createOrder = async (req, res) => {
       orderUpdateDate,
       paymentId,
       payerId,
+      paymentSignature,
+      razorpayOrderId,
       cartId,
     } = req.body;
 
-    const create_payment_json = {
-      intent: "sale",
-      payer: {
-        payment_method: "paypal",
-      },
-      redirect_urls: {
-        return_url: `${frontendURL}/shop/paypal-return`,
-        cancel_url: `${frontendURL}/shop/paypal-cancel`,
-      },
-      transactions: [
-        {
-          item_list: {
-            items: cartItems.map((item) => ({
-              name: item.title,
-              sku: item.productId,
-              price: item.price.toFixed(2),
-              currency: "USD",
-              quantity: item.quantity,
-            })),
-          },
-          amount: {
-            currency: "USD",
-            total: totalAmount.toFixed(2),
-          },
-          description: "description",
-        },
-      ],
-    };
+    const method = (paymentMethod || "").toLowerCase();
 
-    paypal.payment.create(create_payment_json, async (error, paymentInfo) => {
-      if (error) {
-        console.log(error);
+    if (!userId || !cartItems?.length || !addressInfo || !totalAmount) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required order data",
+      });
+    }
 
-        return res.status(500).json({
-          success: false,
-          message: "Error while creating paypal payment",
-        });
-      } else {
-        const newlyCreatedOrder = new Order({
-          userId,
-          cartId,
-          cartItems,
-          addressInfo,
-          orderStatus,
-          paymentMethod,
-          paymentStatus,
-          totalAmount,
-          orderDate,
-          orderUpdateDate,
-          paymentId,
-          payerId,
-        });
+    if (method === "cod") {
+      await validateOrderStock(cartItems);
+      await applyOrderStock(cartItems);
 
-        await newlyCreatedOrder.save();
+      const order = await Order.create({
+        userId,
+        cartId,
+        cartItems,
+        addressInfo,
+        orderStatus: orderStatus || "pending",
+        paymentMethod: "COD",
+        paymentStatus: "pending",
+        totalAmount,
+        orderDate,
+        orderUpdateDate,
+        paymentId: "COD",
+        payerId: "COD",
+      });
 
-        const approvalURL = paymentInfo.links.find(
-          (link) => link.rel === "approval_url"
-        ).href;
+      await Cart.findByIdAndDelete(order.cartId);
 
-        res.status(201).json({
-          success: true,
-          approvalURL,
-          orderId: newlyCreatedOrder._id,
-        });
-      }
+      return res.status(201).json({
+        success: true,
+        message: "COD order placed successfully",
+        orderId: order._id,
+        data: order,
+      });
+    }
+
+    if (method !== "razorpay") {
+      return res.status(400).json({
+        success: false,
+        message: "Only Razorpay or COD are supported",
+      });
+    }
+
+    await validateOrderStock(cartItems);
+
+    const order = await Order.create({
+      userId,
+      cartId,
+      cartItems,
+      addressInfo,
+      orderStatus: orderStatus || "pending",
+      paymentMethod: "Razorpay",
+      paymentStatus: paymentStatus || "pending",
+      totalAmount,
+      orderDate,
+      orderUpdateDate,
+      paymentId: paymentId || "",
+      payerId: payerId || "",
+      paymentSignature: paymentSignature || "",
+      razorpayOrderId: razorpayOrderId || "",
+    });
+
+    const razorpayOrder = await razorpay.orders.create({
+      amount: Math.round(Number(totalAmount) * 100),
+      currency: "INR",
+      receipt: order._id.toString(),
+    });
+
+    order.razorpayOrderId = razorpayOrder.id;
+    await order.save();
+
+    res.status(201).json({
+      success: true,
+      orderId: order._id,
+      keyId: process.env.RAZORPAY_KEY_ID || "",
+      razorpayOrder,
     });
   } catch (error) {
     console.log(error);
@@ -99,7 +143,13 @@ export const createOrder = async (req, res) => {
 
 export const capturePayment = async (req, res) => {
   try {
-    const { paymentId, payerId, orderId } = req.body;
+    const {
+      paymentId,
+      payerId,
+      orderId,
+      paymentSignature,
+      razorpayOrderId,
+    } = req.body;
 
     let order = await Order.findById(orderId);
 
@@ -110,28 +160,34 @@ export const capturePayment = async (req, res) => {
       });
     }
 
+    if (order.paymentMethod !== "Razorpay") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment method",
+      });
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
+      .update(`${razorpayOrderId || order.razorpayOrderId}|${paymentId}`)
+      .digest("hex");
+
+    if (!paymentSignature || paymentSignature !== expectedSignature) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment signature",
+      });
+    }
+
     order.paymentStatus = "paid";
     order.orderStatus = "confirmed";
     order.paymentId = paymentId;
     order.payerId = payerId;
+    order.paymentSignature = paymentSignature;
+    order.razorpayOrderId = razorpayOrderId || order.razorpayOrderId;
 
-    for (let item of order.cartItems) {
-      let product = await Product.findById(item.productId);
-
-      if (!product) {
-        return res.status(404).json({
-          success: false,
-          message: `Not enough stock for this product ${product.title}`,
-        });
-      }
-
-      product.totalStock -= item.quantity;
-
-      await product.save();
-    }
-
-    const getCartId = order.cartId;
-    await Cart.findByIdAndDelete(getCartId);
+    await applyOrderStock(order.cartItems);
+    await Cart.findByIdAndDelete(order.cartId);
 
     await order.save();
 

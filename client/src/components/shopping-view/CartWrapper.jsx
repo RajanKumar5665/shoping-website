@@ -11,10 +11,10 @@ const CartWrapper = ({ cartItems, setOpenCartSheet }) => {
 
 
   return (
-    <SheetContent className="sm:max-w-md p-0">
+    <SheetContent className="w-[92vw] sm:max-w-md p-0 overflow-y-auto bg-[#faf8f6]">
       <div className="p-6">
         <SheetHeader>
-          <SheetTitle>Your Cart</SheetTitle>
+          <SheetTitle className="font-serif text-3xl font-normal text-[#52172a]">Your cart</SheetTitle>
         </SheetHeader>
       </div>
 
@@ -32,18 +32,19 @@ const CartWrapper = ({ cartItems, setOpenCartSheet }) => {
           )}
         </div>
 
-        <div className="mt-6 rounded-lg border bg-muted/30 p-4">
+        <div className="mt-6 rounded-2xl border bg-white p-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">Total</span>
             <span className="text-sm font-bold">₹{totalCartAmout.toFixed(2)}</span>
           </div>
         </div>
 
-        <Button onClick={() => {
+        {!!cartItems?.length && <Button onClick={() => {
           navigate('/shop/checkout');
             setOpenCartSheet(false);
         }}
-         className="w-full mt-4">Checkout</Button>
+         className="shop-action h-12 w-full mt-4">Checkout</Button>}
+        <button className="mt-5 w-full text-sm underline underline-offset-4" onClick={() => { setOpenCartSheet(false); navigate("/shop/listing"); }}>Continue shopping</button>
       </div>
     </SheetContent>
   );

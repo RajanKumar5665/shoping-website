@@ -20,21 +20,27 @@ const searchSlice = createSlice({
   name: "searchSlice",
   initialState,
   reducers: {
-    resetSearchResults: (state) => {
-      state.searchResults = [];
+    resetSearchResults: () => {
+      return initialState;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(getSearchResults.pending, (state) => {
+      .addCase(getSearchResults.pending, (state, action) => {
+        state.query = action.meta.arg;
+        state.requestId = action.meta.requestId;
+        state.error = null;
         state.isLoading = true;
       })
       .addCase(getSearchResults.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.isLoading = false;
         state.searchResults = action.payload.data;
         // console.log(state.searchResults, "state.searchResultsstate.searchResults");
       })
-      .addCase(getSearchResults.rejected, (state) => {
+      .addCase(getSearchResults.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        if (!action.meta.aborted) state.error = "Search is unavailable. Please try again.";
         state.isLoading = false;
         state.searchResults = [];
       });

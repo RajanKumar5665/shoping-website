@@ -1,52 +1,23 @@
-import React from 'react'
-import { Card, CardContent } from '../ui/card'
-import { Label } from '../ui/label'
-import { CardFooter } from '../ui/card'
-import { Button } from '../ui/button'
-    
-
-const AddressCard = ({ addressInfo, handleEditAddress, handleDeleteAddress, setCurrentSelectedAddress, selectedId }) => {
+import { Pencil, Trash2 } from "lucide-react";
+export default function AddressCard({ addressInfo: item, handleEditAddress, handleDeleteAddress, setCurrentSelectedAddress, selectedId }) {
+  const selected = selectedId?._id === item._id;
+  const details = <span className="grid min-w-0 gap-1 break-words">
+    <strong className="text-stone-900">{item.address}</strong>
+    <span>{item.city}, {item.pincode}</span>
+    <span>{item.phone}</span>
+    {item.notes && <span className="text-xs">{item.notes}</span>}
+  </span>;
   return (
-      <Card  
-      onClick={
-        setCurrentSelectedAddress
-          ? () => setCurrentSelectedAddress(addressInfo)
-          : null
-      }
-      className={`cursor-pointer border-red-700 ${
-        selectedId?._id === addressInfo?._id
-          ? "border-red-900 border-[4px]"
-          : "border-black"
-      }`}
-      >
-       
-         <CardContent className="grid p-4 gap-4">
-        <Label>Address: {addressInfo?.address}</Label>
-        <Label>City: {addressInfo?.city}</Label>
-        <Label>pincode: {addressInfo?.pincode}</Label>
-        <Label>Phone: {addressInfo?.phone}</Label>
-        <Label>Notes: {addressInfo?.notes}</Label>
-      </CardContent>
-      <CardFooter className="p-3 flex justify-between">
-        <Button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleEditAddress(addressInfo);
-          }}
-        >
-          Edit
-        </Button>
-        <Button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDeleteAddress(addressInfo);
-          }}
-        >
-          Delete
-        </Button>
-      </CardFooter>
-      </Card>
-  )
+    <article className={"rounded-2xl border p-4 text-sm text-stone-600 transition hover:border-[#aa7c85] " + (selected ? "border-[#862345] bg-rose-50/60 ring-1 ring-[#862345]" : "bg-white")}>
+      {setCurrentSelectedAddress ?
+        <label className="flex cursor-pointer items-start gap-3">
+          <input type="radio" name="delivery" className="mt-1 accent-[#52172a]" checked={selected}
+            onChange={()=>setCurrentSelectedAddress(item)}/>{details}
+        </label> : details}
+      <div className="mt-4 flex gap-5 border-t pt-3 text-xs font-medium">
+        <button className="inline-flex items-center gap-1" onClick={()=>handleEditAddress(item)}><Pencil size={13}/> Edit</button>
+        <button className="inline-flex items-center gap-1 text-red-800" onClick={()=>handleDeleteAddress(item)}><Trash2 size={13}/> Delete</button>
+      </div>
+    </article>
+  );
 }
-
-export default AddressCard

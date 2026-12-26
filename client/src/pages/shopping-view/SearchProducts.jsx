@@ -1,14 +1,17 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
+import { categoryOptionsMap } from "@/config";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getSearchResults, resetSearchResults } from "@/store/shop/search-slice";
-import ShoppingProductTile from "@/components/shopping-view/ShopingProductTile";
+import CatalogGrid from "@/components/shopping-view/CatalogGrid";
 
 export default function SearchProducts() {
   const [params, setParams] = useSearchParams();
   const keyword = params.get("keyword") || "";
   const dispatch = useDispatch();
-  const { searchResults, isLoading } = useSelector(state => state.shopSearch);
+  const navigate = useNavigate();
+  const { searchResults, isLoading, error, query } = useSelector(state => state.shopSearch);
 
   useEffect(() => {
     if (!keyword.trim()) {
@@ -26,14 +29,24 @@ export default function SearchProducts() {
   }, [keyword, dispatch]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <h1 className="mb-6 font-serif text-4xl">Search the collection</h1>
-      <input type="search" aria-label="Search products" className="mb-8 w-full rounded-full border bg-stone-50 px-6 py-4"
-        value={keyword} placeholder="Search products, brands or categories"
-        onChange={event => setParams({ keyword: event.target.value }, { replace: true })} />
-      {keyword.trim() && !searchResults.length && (isLoading ? "Searching…" : "No products found.")}
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-        {searchResults.map(item => <ShoppingProductTile key={item._id} product={item} />)}
+    <div className="shop-shell px-4 py-10">
+      <div className="mx-auto max-w-7xl">
+        <div className="store-enter mx-auto mb-9 max-w-2xl text-center">
+          <h1 className="mb-6 font-serif text-4xl tracking-tight text-[#421423] md:text-5xl">Search the collection</h1>
+          <div className="relative">
+            <Search className="absolute left-5 top-4 text-[#855063]" />
+            <input type="search" aria-label="Search products" className="w-full rounded-full border bg-white py-4 pl-14 pr-4 shadow-sm outline-[#855063]"
+              value={keyword} placeholder="Product, brand or category"
+              onChange={event => setParams({ keyword: event.target.value }, { replace: true })} />
+          </div>
+        </div>
+        {keyword.trim() ? <CatalogGrid products={searchResults} loading={isLoading || query !== keyword.trim()}
+          error={error} retry={() => dispatch(getSearchResults(keyword.trim()))}
+          empty="No matches. Try another search." reset={() => navigate("/shop/listing")} /> :
+          <nav className="flex flex-wrap justify-center gap-2" aria-label="Browse categories">
+            {Object.entries(categoryOptionsMap).map(([id, label]) =>
+              <Link key={id} className="rounded-full border bg-white px-5 py-2 text-sm hover:bg-rose-50" to={"/shop/listing?categories=" + id}>{label}</Link>)}
+          </nav>}
       </div>
     </div>
   );

@@ -41,7 +41,7 @@ const CartItemContent = ({ cartItem }) => {
         );
         const getTotalStock = productList?.[getCurrentProductIndex]?.totalStock;
 
-        console.log(getCurrentProductIndex, getTotalStock, "getTotalStock");
+
 
         if (indexOfCurrentCartItem > -1) {
           const getQuantity = getCartItems[indexOfCurrentCartItem].quantity;
@@ -77,15 +77,15 @@ const CartItemContent = ({ cartItem }) => {
        });
    }
   return (
-    <div className="flex gap-4 rounded-lg border bg-background p-3 shadow-sm">
+    <div className="flex min-w-0 gap-2 rounded-xl bg-stone-50 p-2 sm:gap-3 sm:p-3">
       <img
-        className="h-20 w-20 shrink-0 rounded-md object-cover border"
+        className="size-14 sm:size-20 shrink-0 rounded-md object-cover border"
         src={cartItem?.image}
         alt={cartItem?.title}
       />
       <div className="min-w-0 flex-1">
         <h3 className="font-semibold leading-snug truncate">{cartItem?.title}</h3>
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex items-center gap-1">
           <Button
             className="h-8 w-8 rounded-full"
             variant="outline"
@@ -95,7 +95,7 @@ const CartItemContent = ({ cartItem }) => {
             <Minus className="h-4 w-4" />
             <span className="sr-only">Decrease</span>
           </Button>
-          <span className="w-8 text-center text-sm font-semibold">{cartItem?.quantity}</span>
+          <span className="w-5 text-center text-sm font-semibold">{cartItem?.quantity}</span>
           <Button
             className="h-8 w-8 rounded-full"
             variant="outline"

@@ -35,7 +35,8 @@ const Products = () => {
   const [uploadImageUrl, setUploadImageUrl] = useState("");
   const [imageLoadingState, setImageLoadingState] = useState(false);
   const [currentEditProductId, setCurrentEditProductId] = useState(null);
-  const { productList } = useSelector((state) => state.adminProducts);
+  const [query,setQuery] = useState("");
+  const { productList, isLoading } = useSelector((state) => state.adminProducts);
 
 
   const dispatch = useDispatch();
@@ -111,23 +112,25 @@ const Products = () => {
     dispatch(fetchAllProduct());
   }, [dispatch]);
 
-  //  console.log(formData, "formData");
+  const visible = productList.filter(item=>[item.title,item.brand,item.category].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
   // console.log(productList, "productList");
 
   return (
     <Fragment>
-      <div className="mb-5 w-full flex justify-end">
+      <div className="mb-6 flex flex-wrap items-center gap-4">
+        <h1 className="mr-auto font-serif text-4xl">Products</h1>
+        <input className="min-w-0 rounded-full border px-4 py-2 text-sm" type="search" aria-label="Search inventory" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search inventory"/>
         <Button
           onClick={() => setOpenCreateProductDialog(true)}
-          className="rounded-md px-4 py-2 text-sm font-medium shadow"
+          className="rounded-full bg-[#52172a] px-5"
         >
           Add New Product
         </Button>
       </div>
-      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {productList && productList.length > 0
-          ? productList.map((productItem) => (
-              <ProductTile
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {visible.length > 0
+          ? visible.map((productItem) => (
+              <ProductTile key={productItem._id}
                 setFormData={setFormData}
                 setOpenCreateProductDialog={setOpenCreateProductDialog}
                 setCurrentEditProductId={setCurrentEditProductId}
@@ -135,7 +138,7 @@ const Products = () => {
                 handleDelete={handleDelete}
               />
             ))
-          : null}
+          : <p>{isLoading ? "Loading…" : "No matching products"}</p>}
       </div>
       <Toaster position="top-right" richColors />
       <div>

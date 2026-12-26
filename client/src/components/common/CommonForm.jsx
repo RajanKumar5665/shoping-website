@@ -26,8 +26,7 @@ const CommonForm = ({ formControls, formData, setFormData, onSubmit, buttonText,
                         [getControlItem.name]: event.target.value
                       })
                     }
-                    // Add autocomplete for password field
-                    autocomplete={getControlItem.type === 'password' ? 'current-password' : undefined}
+                    autoComplete={getControlItem.type === 'password' ? 'current-password' : undefined}
                   />
                 );
                 break;

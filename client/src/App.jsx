@@ -17,7 +17,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import Home from './pages/shopping-view/Home.jsx'
 import AdminLayout from './components/admin-view/AdminLayout.jsx'
 import { checkAuth } from './store/auth-slice/index.js'
-import PaypalReturn from './pages/shopping-view/PaypalReturn.jsx'
 import PaymentSuccess from './pages/shopping-view/PaymentSuccess.jsx'
 import SearchProducts from './pages/shopping-view/SearchProducts.jsx'
 
@@ -71,7 +70,6 @@ const App = () => {
          <Route path='account' element={<Account/>}/>
          <Route path='checkout' element={<Checkout/>}/>
          <Route path='listing' element={<ListingPage/>}/>
-         <Route path='paypal-return' element={<PaypalReturn/>}/>
           <Route path='payment-success' element={<PaymentSuccess/>}/>
           <Route path='/shop/search' element={<SearchProducts/>}/>
         </Route>

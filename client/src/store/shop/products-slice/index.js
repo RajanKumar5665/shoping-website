@@ -75,15 +75,15 @@ export const shopProductSlice = createSlice({
         });
         builder
         .addCase(fetchProductsDetails.pending, (state) => {
-            state.isLoading = true;
+            state.detailsLoading = true;
         })
         .addCase(fetchProductsDetails.fulfilled, (state, action) => {
             //  console.log("Fetched Products:", action.payload);
-            state.isLoading = false;
+            state.detailsLoading = false;
             state.productDetails = action.payload;
         })
         .addCase(fetchProductsDetails.rejected, (state) => {
-            state.isLoading = false;
+            state.detailsLoading = false;
             state.productDetails = null;
         });
     }   

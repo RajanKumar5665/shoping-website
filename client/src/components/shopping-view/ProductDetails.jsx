@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import { Avatar, AvatarFallback } from "../ui/avatar";
-import { StarIcon } from "lucide-react";
+import { brandOptionsMap, categoryOptionsMap } from "@/config";
 import { Input } from "../ui/input";
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux";
@@ -78,23 +78,24 @@ function handleDialogClose(){
 
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
-      <DialogContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 sm:p-8 max-w-[92vw] sm:max-w-[72vw] lg:max-w-[58vw] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 pt-10 sm:p-9 w-[94vw] max-w-5xl rounded-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto">
         <DialogTitle className="sr-only">
           {details?.title ? `${details.title} details` : "Product details"}
         </DialogTitle>
         {/* Image Section */}
-        <div className="relative overflow-hidden rounded-lg">
+        <div className="relative self-start overflow-hidden rounded-2xl md:sticky md:top-0">
           <img
             src={details?.image}
             alt={details?.title}
             width={600}
             height={600}
-            className="aspect-square w-full object-contain bg-stone-50"
+            className="aspect-square max-h-[36vh] md:max-h-none md:aspect-[4/5] w-full object-contain bg-stone-50"
           />
         </div>
 
         {/* Details Section */}
-        <div className="">
+        <div className="min-w-0 break-words">
+          <p className="shop-kicker mb-2">{[brandOptionsMap[details?.brand] || details?.brand, categoryOptionsMap[details?.category] || details?.category].filter(Boolean).join(" · ")}</p>
 
           <div>
             <h1 className="font-serif text-4xl tracking-tight">{details?.title ?? "Product"}</h1>
@@ -104,7 +105,7 @@ function handleDialogClose(){
           </div>
 
             {/* Price */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-row-reverse items-center justify-end gap-3">
             <p
               className={`text-xl font-medium text-stone-500 ${
                 details?.salePrice > 0 ? "line-through" : ""
@@ -124,13 +125,13 @@ function handleDialogClose(){
             <div className="flex items-center gap-0.5">
               <StarRating rating={averageReview} />
             </div>
-            <span className="text-muted-foreground">({averageReview.toFixed(2)})</span>
+            <span className="text-sm text-muted-foreground">{reviews?.length ? averageReview.toFixed(1) + " / 5" : "Not yet rated"}</span>
           </div>
 
             {/* Button */}
           <div className="mt-5 mb-5">
             {details?.totalStock === 0 ? (
-              <Button className="w-full opacity-60 cursor-not-allowed">
+              <Button disabled className="w-full opacity-60 cursor-not-allowed">
                 Out of Stock
               </Button>
             ) : (
@@ -145,13 +146,11 @@ function handleDialogClose(){
             )}
           </div>
 
-            <Separator />
 
-            {/* Reviews */}
           <Separator />
 
           <div className="max-h-[300px] overflow-auto">
-            <h2 className="text-xl font-bold mb-4">Reviews</h2>
+            <h2 className="font-serif text-2xl mt-5 mb-4">Reviews</h2>
 
               {reviews && reviews.length > 0 ? (
                 <div className="grid gap-6">
@@ -184,7 +183,7 @@ function handleDialogClose(){
                   ))}
                 </div>
               ) : (
-                <h1>No Reviews</h1>
+                <p className="text-sm text-stone-500">No reviews yet.</p>
               )}
             
             {user?.userId && <div className="mt-10 flex-col flex gap-2">

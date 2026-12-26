@@ -1,27 +1,16 @@
-import React from 'react'
-import { Button } from '../ui/button'
-import { StarIcon } from 'lucide-react'
+import { Star } from "lucide-react";
 
-const StarRating = ({rating, handleRatingChange}) => {
-   return [1, 2, 3, 4, 5].map((star) => (
-    <Button
-      key={star}
-      className={`p-2 rounded-full transition-colors ${
-        star <= rating
-          ? "text-yellow-500 hover:bg-black"
-          : "text-black hover:bg-primary hover:text-primary-foreground"
-      }`}
-      variant="outline"
-      size="icon"
-      onClick={handleRatingChange ? () => handleRatingChange(star) : null}
-    >
-      <StarIcon
-        className={`w-6 h-6 ${
-          star <= rating ? "fill-yellow-500" : "fill-black"
-        }`}
-      />
-    </Button>
-  ));
+export default function StarRating({ rating = 0, handleRatingChange }) {
+  return [1, 2, 3, 4, 5].map(value => {
+    const selected = value <= Math.round(rating);
+    const icon = <Star aria-hidden="true" size={18} fill={selected ? "currentColor" : "none"}
+      className={selected ? "text-amber-500" : "text-stone-400"} />;
+    return handleRatingChange ? (
+      <button key={value} type="button" aria-label={value + (value === 1 ? " star" : " stars")}
+        aria-pressed={value === rating} className="rounded-full p-2 transition hover:bg-amber-50"
+        onClick={() => handleRatingChange(value)}>
+        {icon}
+      </button>
+    ) : <span key={value}>{icon}</span>;
+  });
 }
-
-export default StarRating

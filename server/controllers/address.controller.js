@@ -4,10 +4,10 @@ export const addAddress = async (req, res) => {
   try {
     const { userId, address, city, pincode, phone, notes } = req.body;
     // console.log("Add Address Request Body: ", req.body);
-    if (!userId || !address || !city || !pincode || !phone || !notes) {
+    if (!userId || !address || !city || !pincode || !phone) {
       return res.status(404).json({
         success: false,
-        message: "All fields are required",
+        message: "User, address, city, pincode and phone are required",
       });
     }
 

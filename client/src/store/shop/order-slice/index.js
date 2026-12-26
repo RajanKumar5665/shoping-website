@@ -2,9 +2,9 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import apiClient from "@/lib/apiClient";
 
 const initialState = {
-  approvalURL: null,
   isLoading: false,
   orderId: null,
+  razorpayOrder: null,
   orderList: [],
   orderDetails: null,
 };
@@ -23,13 +23,15 @@ export const createNewOrder = createAsyncThunk(
 
 export const capturePayment = createAsyncThunk(
   "/order/capturePayment",
-  async ({ paymentId, payerId, orderId }) => {
+  async ({ paymentId, payerId, orderId, paymentSignature, razorpayOrderId }) => {
     const response = await apiClient.post(
       "/api/orders/capture",
       {
         paymentId,
         payerId,
         orderId,
+        paymentSignature,
+        razorpayOrderId,
       }
     );
 
@@ -74,8 +76,8 @@ const shoppingOrderSlice = createSlice({
       })
       .addCase(createNewOrder.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.approvalURL = action.payload.approvalURL;
         state.orderId = action.payload.orderId;
+        state.razorpayOrder = action.payload.razorpayOrder || null;
         sessionStorage.setItem(
           "currentOrderId",
           JSON.stringify(action.payload.orderId)
@@ -83,8 +85,8 @@ const shoppingOrderSlice = createSlice({
       })
       .addCase(createNewOrder.rejected, (state) => {
         state.isLoading = false;
-        state.approvalURL = null;
         state.orderId = null;
+        state.razorpayOrder = null;
       })
       .addCase(getAllOrdersByUserId.pending, (state) => {
         state.isLoading = true;
@@ -92,7 +94,7 @@ const shoppingOrderSlice = createSlice({
       .addCase(getAllOrdersByUserId.fulfilled, (state, action) => {
         state.isLoading = false;
         state.orderList = action.payload.data;
-        console.log(action.payload.data, "Rajan Orders");
+
       })
       .addCase(getAllOrdersByUserId.rejected, (state) => {
         state.isLoading = false;

@@ -11,9 +11,10 @@ const ProductTile = ({
  }) => {
   return (
     <>
-      <Card className="w-full max-w-sm mx-auto overflow-hidden border border-border/60 bg-background shadow-sm transition-shadow hover:shadow-md">
+      <Card className="w-full rounded-2xl overflow-hidden border border-border/60 bg-background shadow-sm transition-shadow hover:shadow-md">
         <div>
           <div className="relative">
+            <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium">{product.totalStock} in stock</span>
             <img
               src={product?.image}
               alt={product?.title}

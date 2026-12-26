@@ -4,13 +4,6 @@ export const getAllOrdersOfAllUsers = async (req, res) => {
   try {
     const orders = await Order.find({});
 
-    if (!orders.length) {
-      return res.status(404).json({
-        success: false,
-        message: "No orders found!",
-      });
-    }
-
     res.status(200).json({
       success: true,
       data: orders,
@@ -54,6 +47,9 @@ export const updateOrderStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { orderStatus } = req.body;
+    if (!["pending", "confirmed", "inProcess", "inShipping", "delivered", "rejected"].includes(orderStatus)) {
+      return res.status(400).json({ success: false, message: "Invalid order status" });
+    }
 
     const order = await Order.findById(id);
 
@@ -64,7 +60,7 @@ export const updateOrderStatus = async (req, res) => {
       });
     }
 
-    await Order.findByIdAndUpdate(id, { orderStatus });
+    await Order.findByIdAndUpdate(id, { orderStatus, orderUpdateDate: new Date() });
 
     res.status(200).json({
       success: true,

@@ -79,10 +79,15 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-bag { animation: handbag-float 5s ease-in-out infinite; }
-  @keyframes handbag-float {
-    0%, 100% { transform: translateY(2%) rotate(-3deg); }
-    50% { transform: translateY(-2%) rotate(2deg); }
-  }
+
+
+@layer components {
+  .shop-shell { @apply min-h-[calc(100vh-72px)] bg-[#faf8f6] text-stone-900; }
+  .shop-panel { @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6; }
+  .shop-action { @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#52172a] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#732541] disabled:cursor-not-allowed disabled:opacity-50; }
+  .shop-kicker { @apply text-xs font-semibold uppercase tracking-[.18em] text-[#855063]; }
+  .order-badge { @apply rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900; }
+  .order-badge[data-status=delivered], .order-badge[data-status=confirmed] { @apply bg-emerald-50 text-emerald-800; }
+  .order-badge[data-status=rejected] { @apply bg-red-50 text-red-800; }
+  .order-badge[data-status=inShipping], .order-badge[data-status=inProcess] { @apply bg-sky-50 text-sky-800; }
 }
