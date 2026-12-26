@@ -16,7 +16,7 @@ export default function CheckAuth({ isAuthenticated, children }) {
     if (isAuthenticated) return <Navigate replace to={from} />;
     const register = path === "/auth/register";
     return <Navigate replace to="/shop/home" state={register || state?.from
-      ? { signIn: true, from } : null} />;
+      ? { signIn: true, register, from } : null} />;
   }
   if (!isAuthenticated && !publicPages.includes(path)) {
     if (isLoading && clerkKey) return <Skeleton className="h-20 w-full" />;
