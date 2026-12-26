@@ -1,5 +1,6 @@
+import AdminAccess from "./components/admin-view/AdminAccess";
 import React, { useEffect } from 'react'
-import { Routes,Route } from 'react-router-dom'
+import { Navigate,Routes,Route } from 'react-router-dom'
 import Login from './pages/auth/Login.jsx'
 import Dashboard from './pages/admin-view/Dashboard.jsx'
 import Features from './pages/admin-view/Features.jsx'
@@ -51,11 +52,9 @@ const App = () => {
          <Route path="login" element={<Login/>}/>
          <Route path="register" element={<Login initialRegister/>}/>
         </Route>
-        <Route path="/admin" element={
-           <CheckAuth isAuthenticated={isAuthenticated} user={user}>
-            <AdminLayout/>
-           </CheckAuth>
-        }>
+        <Route path="/admin/login" element={<AdminAccess key="login" />} />
+        <Route path="/admin" element={<AdminAccess key="protected"><AdminLayout /></AdminAccess>}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard/>}/>
           <Route path="products" element={<Products/>}/>
           <Route path="orders" element={<Orders/>}/>

@@ -1,4 +1,5 @@
 import "./database/environment.js";
+import adminSession, { requireAdmin } from "./routes/adminSession.js";
 import { verifySession } from "./controllers/clerkAuth.js";
 import { authMiddleware } from "./controllers/auth.controller.js";
 import Order from "./models/order.model.js";
@@ -28,6 +29,7 @@ app.use(cors({
     allowedHeaders: [
       "Content-Type",
       "Authorization",
+      "X-Admin-Session",
       "Cache-Control",
       "Expires",
       "Pragma",
@@ -46,13 +48,14 @@ app.use(express.urlencoded({extended: true}));
 const PORT = process.env.PORT || 8000;
 
 
+app.use("/api/manage", adminSession);
+app.use("/api/product", requireAdmin, productRouter);
+app.use("/api/admin/orders", requireAdmin, adminOrderRouter);
+app.use("/api/features", (req, res, next) =>
+  req.method === "GET" ? next() : requireAdmin(req, res, next), featureRouter);
+
 if (verifySession) {
   app.use(verifySession);
-  app.use(["/api/product", "/api/admin", "/api/features"], (req, res, next) => {
-    if (req.baseUrl === "/api/features" && req.method === "GET") return next();
-    authMiddleware(req, res, () => req.user.role === "admin"
-      ? next() : res.status(403).json({ success: false }));
-  });
   app.use(["/api/addresses", "/api/orders", "/api/reviews"], (req, res, next) => {
     if (req.baseUrl === "/api/reviews" && req.method === "GET") return next();
     authMiddleware(req, res, next);
@@ -87,15 +90,12 @@ if (verifySession) {
 
 //define route
 app.use('/api/auth', authRouter)
-app.use('/api/product', productRouter);
 app.use('/api/shop', shopProductRouter);
 app.use('/api/cart', cartItem)
 app.use('/api/addresses', addressRoute);
 app.use('/api/orders', orderRoute);
-app.use('/api/admin/orders', adminOrderRouter);
 app.use('/api/search', searchRoute);
 app.use('/api/reviews', shopReviewRouter);
-app.use('/api/features', featureRouter);
 
 
 app.listen(PORT, () =>{

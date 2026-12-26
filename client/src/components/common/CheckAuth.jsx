@@ -9,11 +9,6 @@ export default function CheckAuth({ isAuthenticated, user, children }) {
   const { pathname, search, state } = useLocation();
   const isLoading = useSelector(state => state.auth.isLoading);
   const path = pathname.replace(/\/+$/, "").toLowerCase();
-  const admin = user?.role === "admin";
-
-  if (admin && !path.startsWith("/admin/")) {
-    return <Navigate replace to="/admin/dashboard" />;
-  }
   if (!path || path === "/shop") return <Navigate replace to="/shop/home" />;
   if (path.startsWith("/auth")) {
     if (isAuthenticated) {
@@ -36,6 +31,5 @@ export default function CheckAuth({ isAuthenticated, user, children }) {
     if (isLoading) return <Skeleton className="h-20 w-full" />;
     return <Navigate replace to="/auth/login" state={{ from: { pathname, search } }} />;
   }
-  if (path.startsWith("/admin") && !admin) return <Navigate replace to="/unauth-page" />;
   return children;
 }

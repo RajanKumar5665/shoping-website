@@ -12,7 +12,7 @@ export default function ClerkSession() {
 
   useLayoutEffect(() => {
     const interceptor = apiClient.interceptors.request.use(async config => {
-      if (sessionId && new URL(config.url, config.baseURL).origin === new URL(config.baseURL, location.origin).origin) {
+      if (sessionId && !/^\/api\/(admin|manage|product|features)\//.test(config.url) && new URL(config.url, new URL(config.baseURL, location.origin)).origin === new URL(config.baseURL, location.origin).origin) {
         const token = await getToken();
         if (token) config.headers.set("Authorization", "Bearer " + token);
       }

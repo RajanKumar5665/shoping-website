@@ -1,20 +1,18 @@
-import React, { use } from 'react'
+import apiClient, { setAdminToken } from '@/lib/apiClient'
 import { Button } from '../ui/button'
 import { Menu } from 'lucide-react'
 import { LogOut } from 'lucide-react'
-import { useDispatch, useSelector } from 'react-redux';
-import { logoutUser } from '@/store/auth-slice';
+
 
 const AdminHeader = ({ setOpenSidebar }) => {
 
-   const user = useSelector(state=>state.auth.user);
-   const dispatch  = useDispatch();
-
-  function handleLogout() {
-    // Add logout logic here
-    // console.log("Logout clicked");
-    if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) return window.Clerk.signOut();
-    dispatch(logoutUser());
+  async function handleLogout() {
+    try {
+      await apiClient.post("/api/manage/logout", {}, { timeout: 5000 });
+    } finally {
+      setAdminToken(null);
+      window.location.replace("/admin/login");
+    }
   }
   return (
      <header className="flex items-center justify-between px-4 py-3 border-b">
@@ -25,7 +23,7 @@ const AdminHeader = ({ setOpenSidebar }) => {
         </span>
       </Button>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-4">
-        <span className="truncate text-sm font-semibold">{user?.userName}</span>
+        <span className="truncate text-sm font-semibold">Store admin</span>
          <Button
            onClick={handleLogout}
           className='inline-flex gap-2 items-center rounded-full bg-[#52172a] px-4 py-2 text-sm font-medium'>

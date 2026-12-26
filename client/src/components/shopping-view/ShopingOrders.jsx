@@ -21,7 +21,7 @@ export default function ShopingOrders({ admin = false }) {
   const [selected,setSelected] = useState(null);
   const request = useRef(0);
   const refresh = useCallback(async () => {
-    if (!userId) return;
+    if (!admin && !userId) return;
     const token = ++request.current;
     setBusy(true);
     const result = await dispatch(admin ? getAllOrdersForAdmin() : getAllOrdersByUserId(userId));
