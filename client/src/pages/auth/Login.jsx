@@ -80,7 +80,6 @@ function ClerkForm({ registering }) {
   }
   return <>
     <div className="mb-3 text-center">
-      <p className="shop-kicker">{registering ? "Register with Clerk" : "Sign in with Clerk"}</p>
       {state?.productId && <p className="mt-1 text-sm text-stone-600">Sign in to add this product to your cart.</p>}
     </div>
     {registering
@@ -102,7 +101,7 @@ export default function AuthPanel({ initialRegister = false }) {
         {registering ? "Already have an account?" : "Don't have an account?"}{" "}
         <button type="button" className="font-semibold text-[#52172a] hover:underline"
           onClick={() => setRegistering(value => !value)}>
-          {registering ? "Sign in" : "Register"}
+          {registering ? "Sign in" : "Sign up"}
         </button>
       </p>
     </div>

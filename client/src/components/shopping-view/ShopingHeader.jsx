@@ -48,7 +48,7 @@ const clerkEnabled = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 function ClerkAccount() {
   const clerk = useClerk();
   return <DropdownMenuItem onSelect={() => clerk.openUserProfile()}>
-    <UserRound className="mr-2 h-4 w-4" /> Manage Clerk account
+    <UserRound className="mr-2 h-4 w-4" /> Manage profile
   </DropdownMenuItem>;
 }
 
@@ -76,12 +76,12 @@ function HeaderRightContent() {
     <div className="flex items-center gap-2 sm:gap-3">
       <Link to="/shop/search" aria-label="Search products"><Search size={20} /></Link>
       {!isAuthenticated ? (
-        <button type="button" aria-label={clerkEnabled ? "Sign in with Clerk" : "Sign in"} aria-haspopup="dialog"
+        <button type="button" aria-label="Sign in" aria-haspopup="dialog"
           onClick={() => navigate({ pathname, search }, {
             replace: true, state: { signIn: true, from: { pathname, search } },
           })}
           className="flex items-center gap-2 rounded-full bg-[#52172a] px-3 py-2 text-sm font-medium text-white sm:px-5">
-          <UserRound className="hidden sm:block" size={18} /><span>Sign in{clerkEnabled && <span className="hidden sm:inline"> with Clerk</span>}</span>
+          <UserRound className="hidden sm:block" size={18} /><span>Sign in</span>
         </button>
       ) : <>
       <Sheet open={openCartSheet} onOpenChange={setOpenCartSheet}>
