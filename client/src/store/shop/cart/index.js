@@ -65,6 +65,7 @@ const cartSlice = createSlice({
     reducers: {},
     extraReducers: (builder) =>{
         builder
+        .addCase("auth/sessionEnded", () => initialState)
         .addCase("auth/logout/pending", () => initialState)
         .addCase(addToCart.pending, (state) =>{
             state.isLoading = true;

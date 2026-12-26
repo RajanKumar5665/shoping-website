@@ -12,6 +12,7 @@ const AdminHeader = ({ setOpenSidebar }) => {
   function handleLogout() {
     // Add logout logic here
     // console.log("Logout clicked");
+    if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) return window.Clerk.signOut();
     dispatch(logoutUser());
   }
   return (

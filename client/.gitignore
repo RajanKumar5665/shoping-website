@@ -1,4 +1,8 @@
 # Logs
+.clerk/
+.env
+.env.*
+!.env.example
 logs
 *.log
 npm-debug.log*

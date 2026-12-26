@@ -92,7 +92,7 @@ const authSlice = createSlice({
     name: 'auth',
     initialState,
     reducers: {
-        setUser:(state, action) =>{}
+        sessionEnded: () => ({ ...initialState, isLoading: false })
     },
     extraReducers: (builder) =>{
         builder
@@ -168,5 +168,5 @@ const authSlice = createSlice({
     },
 })
 
-export const {setUser} = authSlice.actions;
+export const {sessionEnded} = authSlice.actions;
 export default authSlice.reducer

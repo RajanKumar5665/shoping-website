@@ -1,3 +1,4 @@
+import { clerkEnabled, clerkAuth } from "./clerkAuth.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
@@ -109,6 +110,7 @@ export const logoutUser = (req, res) => {
 
 //auth middleware
 export const authMiddleware = (req, res, next) => {
+   if (clerkEnabled) return clerkAuth(req, res, next);
    const token = req.cookies.token;
    if (!token) {
      return res.status(401).json({

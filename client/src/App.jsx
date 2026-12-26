@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { Routes,Route } from 'react-router-dom'
 import Login from './pages/auth/Login.jsx'
-import Register from './pages/auth/Register.jsx'
 import Dashboard from './pages/admin-view/Dashboard.jsx'
 import Features from './pages/admin-view/Features.jsx'
 import Products from './pages/admin-view/Products.jsx'
@@ -32,7 +31,7 @@ const App = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(checkAuth());
+    if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) dispatch(checkAuth());
   }, [dispatch]);
 
 
@@ -51,7 +50,7 @@ const App = () => {
            </CheckAuth>
         }>
          <Route path="login" element={<Login/>}/>
-         <Route path="register" element={<Register/>}/>
+         <Route path="register" element={<Login initialRegister/>}/>
         </Route>
         <Route path="/admin" element={
            <CheckAuth isAuthenticated={isAuthenticated} user={user}>

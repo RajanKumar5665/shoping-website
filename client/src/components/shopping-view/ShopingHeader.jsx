@@ -51,6 +51,7 @@ function HeaderRightContent() {
   const dispatch = useDispatch();
 
   function handleLogout() {
+    if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) return window.Clerk.signOut();
     dispatch(logoutUser());
   }
 

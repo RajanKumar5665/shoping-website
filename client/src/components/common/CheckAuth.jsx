@@ -21,6 +21,11 @@ export default function CheckAuth({ isAuthenticated, user, children }) {
       const to = returnPages.includes(from?.pathname) ? from : "/shop/home";
       return <Navigate replace to={to} state={state?.productId ? { productId: state.productId } : null} />;
     }
+    if (path === "/auth/register") {
+      return <Navigate replace to="/shop/home" state={{
+        ...state, signIn: true, register: true, from: state?.from ?? { pathname: "/shop/home" },
+      }} />;
+    }
     // Older shared links pointed directly to the login page.
     if (path === "/auth" || (path === "/auth/login" && !state?.from)) {
       return <Navigate replace to="/shop/home" />;

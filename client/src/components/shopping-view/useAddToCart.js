@@ -11,6 +11,9 @@ export default function useAddToCart() {
   const { user, isAuthenticated } = useSelector(state => state.auth);
 
   function promptLogin(productId) {
+    if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
+      sessionStorage.setItem("pendingCartProduct", productId);
+    }
     dispatch(setProductDetails());
     const from = { pathname, search };
     navigate(from, { replace: true, state: { signIn: true, from, productId } });

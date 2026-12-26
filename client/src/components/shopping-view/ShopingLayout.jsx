@@ -1,4 +1,4 @@
-import Login from "@/pages/auth/Login";
+import AuthPanel from "@/pages/auth/Login";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -16,25 +16,33 @@ export default function ShopingLayout() {
   const handled = useRef(null);
   const signedIn = useSelector(state => state.auth.isAuthenticated);
 
+  // Clerk may use a full-page redirect for a social sign-in.
+  const resumeCart = new URLSearchParams(search).get("resumeCart");
   // Consume the pending item once, including when an existing session is restored.
   useEffect(() => {
-    if (!signedIn || (!state?.signIn && !state?.productId) || handled.current === key) return;
+    if (!signedIn || handled.current === key) return;
+    const params = new URLSearchParams(search);
+    const productId = state?.productId || (resumeCart && resumeCart === sessionStorage.getItem("pendingCartProduct") ? resumeCart : null);
+    if (!state?.signIn && !productId && !resumeCart) return;
+    params.delete("resumeCart");
+    sessionStorage.removeItem("pendingCartProduct");
     handled.current = key;
-    navigate({ pathname, search }, { replace: true, state: null });
-    if (state.productId) addItem(state.productId);
-  }, [signedIn, state, key, pathname, search, navigate, addItem]);
+    navigate({ pathname, search: params.toString() }, { replace: true, state: null });
+    if (productId) addItem(productId);
+  }, [signedIn, resumeCart, state, key, pathname, search, navigate, addItem]);
 
   return (
     <div className="flex min-h-screen flex-col overflow-clip bg-white">
       <ShopingHeader />
       <main><Outlet /></main>
       <Dialog open={Boolean(state?.signIn && !signedIn)} onOpenChange={open => {
+        if (!open) sessionStorage.removeItem("pendingCartProduct");
         if (!open) navigate({ pathname, search }, { replace: true, state: null });
       }}>
         <DialogContent aria-describedby={undefined}
           className="max-h-[90dvh] w-[92vw] max-w-md overflow-y-auto rounded-2xl p-7 pt-10 sm:rounded-2xl">
-          <DialogTitle className="sr-only">{state?.productId ? "Sign in to add to cart" : "Profile sign in"}</DialogTitle>
-          <Login />
+          <DialogTitle className="sr-only">Account access</DialogTitle>
+          <AuthPanel initialRegister={Boolean(state?.register)} />
         </DialogContent>
       </Dialog>
       <ProductDetails open={Boolean(details)} productDetails={details} />

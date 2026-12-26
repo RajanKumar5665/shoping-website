@@ -11,9 +11,10 @@ const userSchecma = new mongoose.Schema({
         required: true,
         unique: true,
     },
+    clerkId: { type: String, unique: true, sparse: true },
     password: {
         type: String,
-        required: true,
+        required() { return !this.clerkId; },
     },
     role: {
         type: String,
