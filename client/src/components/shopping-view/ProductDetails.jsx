@@ -1,3 +1,6 @@
+import ProductGallery from "./ProductGallery";
+import { ShoppingCart } from "lucide-react";
+import { money } from "@/lib/orders";
 import React from "react";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -76,80 +79,38 @@ function handleDialogClose(){
         reviews.length
       : 0;
 
+  const sale = details?.salePrice > 0 && details.salePrice < details.price;
+  const sold = details?.totalStock === 0;
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
-      <DialogContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 pt-10 sm:p-9 w-[94vw] max-w-5xl rounded-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto">
-        <DialogTitle className="sr-only">
-          {details?.title ? `${details.title} details` : "Product details"}
-        </DialogTitle>
-        {/* Image Section */}
-        <div className="relative self-start overflow-hidden rounded-2xl md:sticky md:top-0">
-          <img
-            src={details?.image}
-            alt={details?.title}
-            width={600}
-            height={600}
-            className="aspect-square max-h-[36vh] md:max-h-none md:aspect-[4/5] w-full object-contain bg-stone-50"
-          />
-        </div>
-
-        {/* Details Section */}
-        <div className="min-w-0 break-words">
-          <p className="shop-kicker mb-2">{[brandOptionsMap[details?.brand] || details?.brand, categoryOptionsMap[details?.category] || details?.category].filter(Boolean).join(" · ")}</p>
-
-          <div>
-            <h1 className="font-serif text-4xl tracking-tight">{details?.title ?? "Product"}</h1>
-            <p className="text-muted-foreground text-base leading-relaxed mb-5 mt-4">
-              {details?.description ?? ""}
-            </p>
+      <DialogContent aria-describedby={undefined} className="block w-[94vw] max-w-5xl overflow-hidden rounded-3xl border-0 p-0 sm:rounded-3xl [&>button]:right-5 [&>button]:top-2 [&>button]:rounded-full [&>button]:bg-white [&>button]:p-2 [&>button]:opacity-100 [&>button]:shadow-sm">
+        <div className="grid max-h-[92dvh] grid-cols-1 overflow-y-auto md:grid-cols-[52%_48%]">
+        <ProductGallery key={details?._id} product={details} />
+        <div className="min-w-0 break-words p-5 md:px-8 md:py-10">
+          <p className="shop-kicker mb-3">{[brandOptionsMap[details?.brand] || details?.brand, categoryOptionsMap[details?.category] || details?.category].filter(Boolean).join(" · ")}</p>
+          <DialogTitle className="font-serif text-3xl font-normal leading-tight tracking-tight text-[#421423] md:text-4xl">{details?.title || "Product details"}</DialogTitle>
+          <div className="mt-3 flex items-center gap-2 text-xs text-stone-500">
+            <span className="flex"><StarRating rating={averageReview} /></span>
+            {reviews?.length ? averageReview.toFixed(1) + " / 5 (" + reviews.length + ")" : "Not yet rated"}
           </div>
-
-            {/* Price */}
-          <div className="flex flex-row-reverse items-center justify-end gap-3">
-            <p
-              className={`text-xl font-medium text-stone-500 ${
-                details?.salePrice > 0 ? "line-through" : ""
-              }`}
-            >
-              ₹{details?.price ?? "0"}
-            </p>
-            {details?.salePrice > 0 ? (
-              <p className="text-2xl font-bold text-[#52172a]">
-                ₹{details?.salePrice}
-              </p>
-            ) : null}
+          <div className="my-5 flex flex-wrap items-center gap-3">
+            <strong className="text-3xl tracking-tight">{money(sale ? details.salePrice : details?.price)}</strong>
+            {sale && <><del className="text-stone-500">{money(details.price)}</del>
+              <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-[#852345]">{Math.round((1-details.salePrice/details.price)*100)}% off</span></>}
           </div>
-
-            {/* Rating */}
-          <div className="flex items-center gap-2 mt-2">
-            <div className="flex items-center gap-0.5">
-              <StarRating rating={averageReview} />
-            </div>
-            <span className="text-sm text-muted-foreground">{reviews?.length ? averageReview.toFixed(1) + " / 5" : "Not yet rated"}</span>
-          </div>
-
-            {/* Button */}
-          <div className="mt-5 mb-5">
-            {details?.totalStock === 0 ? (
-              <Button disabled className="w-full opacity-60 cursor-not-allowed">
-                Out of Stock
-              </Button>
-            ) : (
-              <Button
-                className="w-full rounded-full bg-[#52172a] h-12"
-                onClick={() =>
-                  handleAddToCart(details?._id ?? details?.id)
-                }
-              >
-                Add to Cart
-              </Button>
-            )}
-          </div>
-
-
+          <p className={"mb-4 text-sm font-medium " + (sold ? "text-red-800" : "text-emerald-800")}>
+            {sold ? "Out of stock" : details?.totalStock < 10 ? "Only " + details.totalStock + " left" : "In stock"}
+          </p>
+          <button disabled={sold} className="shop-action mb-5 w-full py-4" onClick={() => handleAddToCart(details._id)}>
+            <ShoppingCart size={18}/> {sold ? "Sold out" : "Add to cart"}
+          </button>
+          {details?.description && <div className="mb-6">
+            <h3 className="mb-2 font-medium">Product details</h3>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-stone-600">{details.description}</p>
+          </div>}
           <Separator />
 
-          <div className="max-h-[300px] overflow-auto">
+          <div className="min-w-0">
             <h2 className="font-serif text-2xl mt-5 mb-4">Reviews</h2>
 
               {reviews && reviews.length > 0 ? (
@@ -186,7 +147,7 @@ function handleDialogClose(){
                 <p className="text-sm text-stone-500">No reviews yet.</p>
               )}
             
-            {user?.userId && <div className="mt-10 flex-col flex gap-2">
+            {(user?._id || user?.userId || user?.id) && <div className="mt-5 flex-col flex gap-2 rounded-2xl bg-stone-50 p-4">
               <Label>Write a review</Label>
               <div className="flex gap-1">
                 <StarRating rating={rating} handleRatingChange={handleRatingChange} />
@@ -198,6 +159,7 @@ function handleDialogClose(){
                 placeholder="Write a review..."
               />
               <Button
+                className="rounded-full bg-[#52172a]"
                 onClick={handleAddReview}
                 disabled={reviewMsg.trim() === "" || rating === 0}
               >
@@ -205,6 +167,7 @@ function handleDialogClose(){
               </Button>
             </div>}
           </div>
+        </div>
         </div>
       </DialogContent>
     </Dialog>

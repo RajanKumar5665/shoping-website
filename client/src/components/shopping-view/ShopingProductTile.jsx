@@ -18,7 +18,7 @@ export default function ShopingProductTile({ product, index = 0 }) {
           <img src={image} alt={title} loading="lazy"
             className="h-full w-full object-contain mix-blend-multiply motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105" />
           {badge && <span className="absolute left-2 top-2 rounded-full bg-[#721e38] px-2.5 py-1 text-[11px] font-semibold text-white">{badge}</span>}
-          <span className="absolute inset-x-3 bottom-3 hidden translate-y-12 rounded-full bg-white/95 py-2 text-center text-xs font-medium opacity-0 motion-safe:transition-all group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 md:block">Quick view</span>
+          <span className="absolute inset-x-3 bottom-3 rounded-full bg-white/95 py-2 text-center text-xs font-medium shadow-sm motion-safe:transition-all md:translate-y-12 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100">Quick view</span>
         </span>
         <span className="mt-4 block truncate text-xs uppercase tracking-widest text-stone-500">
           {[brandOptionsMap[brand] || brand, categoryOptionsMap[category] || category].filter(Boolean).join(" · ")}

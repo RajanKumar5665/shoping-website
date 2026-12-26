@@ -36,14 +36,18 @@ const reviewSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(getReviews.pending, (state) => {
+      .addCase(getReviews.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
+        state.reviews = [];
         state.isLoading = true;
       })
       .addCase(getReviews.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.isLoading = false;
         state.reviews = action.payload.data;
       })
-      .addCase(getReviews.rejected, (state) => {
+      .addCase(getReviews.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.isLoading = false;
         state.reviews = [];
       });

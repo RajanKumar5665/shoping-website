@@ -44,7 +44,7 @@ export default function ShopingLayout() {
         if (!open) navigate({ pathname, search }, { replace: true, state: null });
       }}>
         <DialogContent aria-describedby={undefined}
-          className="max-h-[90dvh] w-[92vw] max-w-md overflow-y-auto rounded-2xl p-7 pt-10 sm:rounded-2xl">
+          className="max-h-[90dvh] w-[92vw] max-w-md overflow-y-auto rounded-2xl px-3 pb-5 pt-10 sm:px-5 sm:rounded-2xl">
           <DialogTitle className="sr-only">Account access</DialogTitle>
           <AuthPanel initialRegister={Boolean(state?.register)} />
         </DialogContent>

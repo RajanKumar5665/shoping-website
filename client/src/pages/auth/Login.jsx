@@ -78,9 +78,15 @@ function ClerkForm({ registering }) {
       },
     },
   }
-  return registering
-    ? <SignUp {...props} signInForceRedirectUrl={url.href} />
-    : <SignIn {...props} signUpForceRedirectUrl={url.href} />
+  return <>
+    <div className="mb-3 text-center">
+      <p className="shop-kicker">{registering ? "Register with Clerk" : "Sign in with Clerk"}</p>
+      {state?.productId && <p className="mt-1 text-sm text-stone-600">Sign in to add this product to your cart.</p>}
+    </div>
+    {registering
+      ? <SignUp {...props} signInForceRedirectUrl={url.href} />
+      : <SignIn {...props} signUpForceRedirectUrl={url.href} />}
+  </>
 }
 
 export default function AuthPanel({ initialRegister = false }) {

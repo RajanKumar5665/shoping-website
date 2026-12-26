@@ -1,4 +1,5 @@
-import ProductImageUpload from "@/components/admin-view/ProductImageUpload";
+import ProductPhotos from "@/components/admin-view/ProductPhotos";
+import { productImages } from "@/lib/productImages";
 import CommonForm from "@/components/common/CommonForm";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +20,7 @@ import { deleteProduct } from "@/store/admin/product-slice";
 
 const initialFormData = {
   image: null,
+  images: [],
   title: "",
   description: "",
   category: "",
@@ -31,9 +33,10 @@ const initialFormData = {
 const Products = () => {
   const [openCreateProductDialog, setOpenCreateProductDialog] = useState(false);
   const [formData, setFormData] = useState(initialFormData);
-  const [imageFile, setImageFile] = useState(null);
-  const [uploadImageUrl, setUploadImageUrl] = useState("");
-  const [imageLoadingState, setImageLoadingState] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const busy = uploading || saving;
+  const photos = productImages(formData);
   const [currentEditProductId, setCurrentEditProductId] = useState(null);
   const [query,setQuery] = useState("");
   const { productList, isLoading } = useSelector((state) => state.adminProducts);
@@ -41,55 +44,27 @@ const Products = () => {
 
   const dispatch = useDispatch();
 
-  function onSubmit(event) {
-    event.preventDefault();
-      
-    currentEditProductId !== null ?
-     dispatch(updateProduct({
-        id: currentEditProductId,
-        formData
-     })).then((data) => {
-          console.log(data, "Edit");
-        if (data?.payload?.success) {
-          toast.success(data?.payload?.message || "Product updated successfully");
-          dispatch(fetchAllProduct());
-          setOpenCreateProductDialog(false);
-          setCurrentEditProductId(null);
-          setFormData(initialFormData);
-        } else {
-          toast.error(
-            data?.payload?.message ||
-              data?.error?.message ||
-              "Unable to update product"
-          );
-        }
-      })
-     : dispatch(
-      addNewProduct({
-        ...formData,
-        image: uploadImageUrl,
-      })
-    ).then((data) => {
-      console.log(data);
-      if (data?.payload?.success) {
-        toast.success(data?.payload?.message || "Product added successfully");
-        dispatch(fetchAllProduct());
-        setOpenCreateProductDialog(false);
-        setImageFile(null);
-        setFormData(initialFormData);
-      } else {
-        toast.error(
-          data?.payload?.message || data?.error?.message || "Unable to add product"
-        );
-      }
-    });
+  function isformValid() {
+    return !busy && photos.length > 0 && addProductFormControls.every(({ name }) =>
+      name === "salePrice" || String(formData[name] ?? "").trim()
+    );
   }
 
-
-  function isformValid() {
-        return Object.keys(formData)
-        .map((key) => formData[key] !==  "")
-        .every((item) => item);
+  async function onSubmit(event) {
+    event.preventDefault();
+    if (!isformValid()) return;
+    setSaving(true);
+    const product = { ...formData, image: photos[0], images: photos, salePrice: formData.salePrice || 0 };
+    const result = await dispatch(currentEditProductId
+      ? updateProduct({ id: currentEditProductId, formData: product })
+      : addNewProduct(product));
+    setSaving(false);
+    if (!result.payload?.success) return toast.error(result.payload?.message || "Could not save product");
+    toast.success(currentEditProductId ? "Product updated" : "Product added");
+    dispatch(fetchAllProduct());
+    setOpenCreateProductDialog(false);
+    setCurrentEditProductId(null);
+    setFormData(initialFormData);
   }
 
   function handleDelete(getCurrentProductId) {
@@ -145,25 +120,19 @@ const Products = () => {
         <Sheet
           open={openCreateProductDialog}
            onOpenChange={() =>{
+              if (busy) return;
               setOpenCreateProductDialog(false);
               setCurrentEditProductId(null);
               setFormData(initialFormData);
            }}
           
         >
-          <SheetContent side="right" className="overflow-auto">
+          <SheetContent side="right" className="w-[94vw] overflow-auto sm:max-w-lg">
             <SheetHeader>
               <SheetTitle>{currentEditProductId !== null ? "Edit Product" : "Add New Product"}</SheetTitle>
             </SheetHeader>
-            <ProductImageUpload
-              imageFile={imageFile}
-              setImageFile={setImageFile}
-              uploadImageUrl={uploadImageUrl}
-              setUploadImageUrl={setUploadImageUrl}
-              setImageLoadingState={setImageLoadingState}
-              imageLoadingState={imageLoadingState}
-              isEditMode={currentEditProductId !== null}
-            />
+            <ProductPhotos photos={photos} busy={busy} setUploading={setUploading}
+              onChange={images => setFormData(prev => ({ ...prev, images, image: images[0] || null }))} />
             <div className="py-6">
               <CommonForm
                 onSubmit={onSubmit}

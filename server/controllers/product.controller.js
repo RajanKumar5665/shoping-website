@@ -30,11 +30,18 @@ export const handleImageUpload = async (req, res) => {
   }
 };
 
+function readPhotos({ image, images }) {
+  const list = images === undefined ? [image] : images;
+  if (!Array.isArray(list) || !list.length || list.length > 8 ||
+      !list.every(src => typeof src === "string" && /^https?:\/\/[^\s]+$/i.test(src))) return null;
+  const unique = [...new Set(list)];
+  return { image: unique[0], images: unique };
+}
+
 //Add new product
 export const addNewProduct = async (req, res) => {
   try {
     const {
-      image,
       title,
       description,
       category,
@@ -43,8 +50,10 @@ export const addNewProduct = async (req, res) => {
       salePrice,
       totalStock,
     } = req.body;
+    const photos = readPhotos(req.body);
+    if (!photos) return res.status(400).json({ success: false, message: "Provide 1 to 8 product photo URLs" });
     const newCreateProduct = new Product({
-      image,
+      ...photos,
       title,
       description,
       category,
@@ -108,7 +117,11 @@ export const updateProduct = async (req, res) => {
       totalStock,
     } = req.body;
 
-    findProduct.image = image ?? findProduct.image;
+    if (req.body.images !== undefined || (image && image !== findProduct.image)) {
+      const photos = readPhotos(req.body);
+      if (!photos) return res.status(400).json({ success: false, message: "Provide 1 to 8 product photo URLs" });
+      Object.assign(findProduct, photos);
+    }
     findProduct.title = title ?? findProduct.title;
     findProduct.description = description ?? findProduct.description;
     findProduct.category = category ?? findProduct.category;

@@ -1,3 +1,4 @@
+import { useClerk } from "@clerk/react";
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Package, Menu, Search, UserRound } from "lucide-react";
@@ -42,6 +43,15 @@ function MenuItems({ onSelect }) {
   );
 }
 
+const clerkEnabled = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
+function ClerkAccount() {
+  const clerk = useClerk();
+  return <DropdownMenuItem onSelect={() => clerk.openUserProfile()}>
+    <UserRound className="mr-2 h-4 w-4" /> Manage Clerk account
+  </DropdownMenuItem>;
+}
+
 function HeaderRightContent() {
   const { pathname, search } = useLocation();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
@@ -63,15 +73,15 @@ function HeaderRightContent() {
   }, [dispatch, user]);
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 sm:gap-3">
       <Link to="/shop/search" aria-label="Search products"><Search size={20} /></Link>
       {!isAuthenticated ? (
-        <button type="button" aria-label="Profile – Sign in" aria-haspopup="dialog"
+        <button type="button" aria-label={clerkEnabled ? "Sign in with Clerk" : "Sign in"} aria-haspopup="dialog"
           onClick={() => navigate({ pathname, search }, {
             replace: true, state: { signIn: true, from: { pathname, search } },
           })}
           className="flex items-center gap-2 rounded-full bg-[#52172a] px-3 py-2 text-sm font-medium text-white sm:px-5">
-          <UserRound size={18} /><span className="hidden sm:inline">Profile</span>
+          <UserRound className="hidden sm:block" size={18} /><span>Sign in{clerkEnabled && <span className="hidden sm:inline"> with Clerk</span>}</span>
         </button>
       ) : <>
       <Sheet open={openCartSheet} onOpenChange={setOpenCartSheet}>
@@ -105,6 +115,7 @@ function HeaderRightContent() {
             Logged in as {user?.userName || "User"}
           </DropdownMenuLabel>
           <Separator />
+          {clerkEnabled && <ClerkAccount />}
           <DropdownMenuItem onClick={() => navigate("/shop/account")}>
             <UserCog className="mr-2 h-4 w-4" />
             Account
@@ -128,12 +139,12 @@ export default function ShopingHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[72px] max-w-[1500px] items-center justify-between gap-3 px-4 lg:px-10">
+      <div className="mx-auto flex h-[72px] max-w-[1500px] items-center justify-between gap-1 px-2 sm:gap-3 sm:px-4 lg:px-10">
         <Link to="/shop/home" className="flex items-center gap-2 font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#52172a]">
-          <span className="grid size-8 place-items-center rounded-t-full bg-[#52172a] font-serif text-xl italic text-rose-50">E</span> ECommerce
+          <span className="hidden size-8 sm:grid place-items-center rounded-t-full bg-[#52172a] font-serif text-xl italic text-rose-50">E</span> ECommerce
         </Link>
         <div className="hidden lg:block"><MenuItems /></div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <HeaderRightContent />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className="lg:hidden" aria-label="Open menu"><Menu /></SheetTrigger>
