@@ -31,7 +31,9 @@ export default function ShopingLayout() {
     params.delete("resumeCart");
     sessionStorage.removeItem("pendingCartProduct");
     handled.current = key;
-    navigate({ pathname, search: params.toString() }, { replace: true, state: null });
+    const target = ["/shop/account", "/shop/checkout", "/shop/payment-success"].includes(state?.from?.pathname)
+      ? state.from : { pathname, search: params.toString() };
+    navigate(target, { replace: true, state: null });
     if (productId) addItem(productId);
   }, [signedIn, resumeCart, state, key, pathname, search, navigate, addItem]);
 
@@ -46,7 +48,7 @@ export default function ShopingLayout() {
         <DialogContent aria-describedby={undefined}
           className="max-h-[90dvh] w-[92vw] max-w-md overflow-y-auto rounded-2xl px-3 pb-5 pt-10 sm:px-5 sm:rounded-2xl">
           <DialogTitle className="sr-only">Account access</DialogTitle>
-          <AuthPanel initialRegister={Boolean(state?.register)} />
+          <AuthPanel />
         </DialogContent>
       </Dialog>
       <ProductDetails open={Boolean(details)} productDetails={details} />
