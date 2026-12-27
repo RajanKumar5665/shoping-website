@@ -41,6 +41,13 @@ export default function ShopingLayout() {
     <div className="flex min-h-screen flex-col overflow-clip bg-white">
       <ShopingHeader />
       <main><Outlet /></main>
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 px-6 py-7 text-sm text-stone-600 sm:px-12">
+        <span className="font-semibold text-[#52172a]">Rajan Shopping</span>
+        <nav aria-label="Store policies" className="flex gap-5">
+          <a className="hover:underline" href="/privacy.html">Privacy Policy</a>
+          <a className="hover:underline" href="/terms.html">Terms of Service</a>
+        </nav>
+      </footer>
       <Dialog open={Boolean(state?.signIn && !signedIn)} onOpenChange={open => {
         if (!open) sessionStorage.removeItem("pendingCartProduct");
         if (!open) navigate({ pathname, search }, { replace: true, state: null });
