@@ -2,7 +2,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { addToCart, fetchCartItem } from "@/store/shop/cart";
-import { setProductDetails } from "@/store/shop/products-slice";
 
 export default function useAddToCart() {
   const dispatch = useDispatch();
@@ -14,7 +13,6 @@ export default function useAddToCart() {
     if (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
       sessionStorage.setItem("pendingCartProduct", productId);
     }
-    dispatch(setProductDetails());
     const from = { pathname, search };
     navigate(from, { replace: true, state: { signIn: true, from, productId } });
   }

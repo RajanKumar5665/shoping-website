@@ -18,7 +18,7 @@ export default function CheckAuth({ isAuthenticated, children }) {
     return <Navigate replace to="/shop/home" state={register || state?.from
       ? { signIn: true, register, from } : null} />;
   }
-  if (!isAuthenticated && !publicPages.includes(path)) {
+  if (!isAuthenticated && !publicPages.includes(path) && !/^\/shop\/product\/[^/]+$/.test(path)) {
     if (isLoading && clerkKey) return <Skeleton className="h-20 w-full" />;
     return <Navigate replace to="/shop/home" state={{ signIn: true, from: { pathname, search } }} />;
   }

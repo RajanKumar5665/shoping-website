@@ -5,7 +5,6 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 const initialState = {
     isLoading : false,
     productList : [],
-    productDetails: null,
 }
 
 export const fetchAllFilteredProducts = createAsyncThunk(
@@ -29,29 +28,10 @@ export const fetchAllFilteredProducts = createAsyncThunk(
     }
 );
 
-export const fetchProductsDetails = createAsyncThunk(
-    'shopProducts/fetchProductsDetails',
-    async (id) => {
-        // console.log(fetchAllFilteredProducts, "Thunk called");
-        const response = await apiClient(`/api/shop/get-products/${id}`, {
-            withCredentials: true,
-        });
-
-        return response.data;
-    }
-);
-
-
-
-
 export const shopProductSlice = createSlice({
     name: 'shopProducts',
     initialState,
-    reducers: {
-        setProductDetails: (state) => {
-            state.productDetails = null;
-        }
-    },
+    reducers: {},
     extraReducers: (builder) => {
         builder
         .addCase(fetchAllFilteredProducts.pending, (state, action) => {
@@ -73,21 +53,7 @@ export const shopProductSlice = createSlice({
             state.isLoading = false;
             state.productList = [];
         });
-        builder
-        .addCase(fetchProductsDetails.pending, (state) => {
-            state.detailsLoading = true;
-        })
-        .addCase(fetchProductsDetails.fulfilled, (state, action) => {
-            //  console.log("Fetched Products:", action.payload);
-            state.detailsLoading = false;
-            state.productDetails = action.payload;
-        })
-        .addCase(fetchProductsDetails.rejected, (state) => {
-            state.detailsLoading = false;
-            state.productDetails = null;
-        });
     }   
 });
 
-export const { setProductDetails } = shopProductSlice.actions;
 export default shopProductSlice.reducer;

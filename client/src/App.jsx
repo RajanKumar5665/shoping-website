@@ -15,6 +15,7 @@ import CheckAuth from './components/common/CheckAuth.jsx'
 import UnauthPage from './pages/unauth-page/UnauthPage.jsx' 
 import AuthLayout from './components/auth/AuthLayout.jsx'
 import { useDispatch, useSelector } from 'react-redux'
+import ProductPage from "./pages/shopping-view/ProductPage";
 import Home from './pages/shopping-view/Home.jsx'
 import AdminLayout from './components/admin-view/AdminLayout.jsx'
 import { checkAuth } from './store/auth-slice/index.js'
@@ -65,7 +66,8 @@ const App = () => {
               <ShopingLayout/>
             </CheckAuth>
         }>
-          <Route path='home' element={<Home/>}/>
+          <Route path='product/:id' element={<ProductPage/>}/>
+         <Route path='home' element={<Home/>}/>
          <Route path='account' element={<Account/>}/>
          <Route path='checkout' element={<Checkout/>}/>
          <Route path='listing' element={<ListingPage/>}/>

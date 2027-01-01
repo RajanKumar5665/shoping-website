@@ -6,10 +6,9 @@ import useAddToCart from "./useAddToCart";
 import { Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 import ShopingHeader from "./ShopingHeader";
-import ProductDetails from "./ProductDetails";
+import SupportChat from "./SupportChat";
 
 export default function ShopingLayout() {
-  const details = useSelector(state => state.shopProducts.productDetails);
   const { pathname, search, state, key } = useLocation();
   const navigate = useNavigate();
   const addItem = useAddToCart();
@@ -58,7 +57,7 @@ export default function ShopingLayout() {
           <AuthPanel />
         </DialogContent>
       </Dialog>
-      <ProductDetails open={Boolean(details)} productDetails={details} />
+      <SupportChat inlineOnMobile={pathname.startsWith('/shop/product/')} key={signedIn ? "member" : "guest"} />
     </div>
   );
 }

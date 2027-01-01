@@ -1,6 +1,7 @@
+import { HoldRemove } from "./ShoppingActions";
 import React from "react";
 import { Button } from "../ui/button";
-import { Minus, Trash } from "lucide-react";
+import { Minus } from "lucide-react";
 import { Plus } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { deleteCartItem } from "@/store/shop/cart";
@@ -115,15 +116,7 @@ const CartItemContent = ({ cartItem }) => {
             cartItem?.quantity
           ).toFixed(2)}
         </p>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 text-muted-foreground hover:text-destructive"
-          onClick={() => handleCartItemDelete(cartItem)}
-        >
-          <Trash className="h-4 w-4" />
-          <span className="sr-only">Remove item</span>
-        </Button>
+        <HoldRemove onRemove={() => handleCartItemDelete(cartItem)}/>
       </div>
     </div>
   );

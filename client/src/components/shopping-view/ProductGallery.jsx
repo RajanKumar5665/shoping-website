@@ -19,7 +19,7 @@ export default function ProductGallery({ product }) {
     if (row) row.scrollLeft = next * (row.children[0].offsetWidth + 8) - row.clientWidth / 2 + 32;
   }
   const control = "absolute top-1/2 -translate-y-1/2 rounded-full bg-white/95 p-2 shadow-sm hover:bg-rose-50";
-  return <section aria-label="Product photos" className="min-w-0 self-start bg-[#f4f0ec] p-3 pt-12 md:sticky md:top-0 md:p-5"
+  return <section aria-label="Product photos" className="min-w-0 self-start bg-[#f4f0ec] p-3 md:sticky md:top-0 md:p-5"
     onKeyDown={event => {
       if (photos.length < 2) return;
       if (event.key === "ArrowLeft") select(index - 1);

@@ -56,6 +56,7 @@ function HeaderRightContent() {
   const { pathname, search } = useLocation();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.cartSlice);
+  const [searchOpen,setSearchOpen] = useState(false);
   const [openCartSheet, setOpenCartSheet] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -74,7 +75,16 @@ function HeaderRightContent() {
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <Link to="/shop/search" aria-label="Search products"><Search size={20} /></Link>
+      <div className="relative">
+        <button aria-label="Search products" aria-expanded={searchOpen} onClick={()=>setSearchOpen(!searchOpen)} className="grid size-9 place-items-center"><Search size={20}/></button>
+        {searchOpen && <form role="search" className="search-expand absolute right-[-3.5rem] top-full z-10 mt-2 flex w-[min(80vw,21rem)] gap-2 rounded-full border bg-white p-2 shadow-lg sm:right-0"
+          onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget!==e.currentTarget.previousElementSibling) setSearchOpen(false);}}
+          onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.previousElementSibling.focus();setSearchOpen(false);}}}
+          onSubmit={e=>{e.preventDefault(); const word=new FormData(e.currentTarget).get("keyword").trim(); navigate("/shop/search?keyword="+encodeURIComponent(word));setSearchOpen(false);}}>
+          <input autoFocus name="keyword" aria-label="Product, brand or category" placeholder="Product, brand or category" className="min-w-0 flex-1 rounded-full px-3 text-sm"/>
+          <button aria-label="Submit search" className="rounded-full bg-[#52172a] p-2 text-white"><Search size={17}/></button>
+        </form>}
+      </div>
       {!isAuthenticated ? (
         <button type="button" aria-label="Sign in" aria-haspopup="dialog"
           onClick={() => navigate({ pathname, search }, {
